@@ -40,10 +40,19 @@ const Burger = ({ phase, onDismiss, onExitComplete }: BurgerProps) => {
     return () => window.removeEventListener('keydown', onKey);
   }, [onDismiss]);
 
+  useEffect(() => {
+    if (phase !== 'closing') return;
+    const id = window.setTimeout(onExitComplete, 250);
+    return () => window.clearTimeout(id);
+  }, [phase, onExitComplete]);
+
   const handlePanelTransitionEnd = (
     e: React.TransitionEvent<HTMLDivElement>,
   ) => {
-    if (e.propertyName !== 'transform') return;
+    if (e.target !== e.currentTarget) return;
+    if (e.propertyName !== 'transform' && e.propertyName !== 'translate') {
+      return;
+    }
     if (phase === 'closing') onExitComplete();
   };
 
@@ -55,12 +64,10 @@ const Burger = ({ phase, onDismiss, onExitComplete }: BurgerProps) => {
       aria-modal="true"
       aria-label={t('public.mobileNavigation')}
     >
-      <button
-        type="button"
+      <div
         className={`absolute inset-0 bg-black/50 transition-opacity duration-200 ease-out ${
-          visible ? 'opacity-100' : 'opacity-0'
+          visible ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
-        aria-label={t('public.closeMenu')}
         onClick={onDismiss}
       />
 
