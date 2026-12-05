@@ -1,5 +1,12 @@
 import { getHomeRouteByRole, useAuthContext } from '@/features/auth-session';
-import { Button, Input } from '@/shared/ui';
+import { BackLink, Button, Input } from '@/shared/ui';
+import {
+  AuthFieldError,
+  AuthHeading,
+  AuthPasswordToggle,
+  authFieldClass,
+  authLabelClass,
+} from '@/shared/ui/auth-form';
 import { apiErrorMessage } from '@/shared/lib/apiErrorMessage';
 import { apiClient } from '@/shared/api/client';
 import { useI18n } from '@/shared/i18n/useI18n';
@@ -12,21 +19,15 @@ import {
   type ResetPasswordFormValues,
 } from '@/features/auth-session';
 import type { ApiPublicUser } from '@/entities/user';
-import { Eye, EyeOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Link, useNavigate } from 'react-router-dom';
-
-const fieldClass = cn(
-  'h-12 min-h-12 rounded-2xl border border-(--border-default) bg-(--input-bg) px-4 py-0 text-sm text-(--text-primary)',
-  'shadow-none placeholder:text-(--text-secondary)',
-  'focus-visible:border-(--primary-accent) focus-visible:ring-2 focus-visible:ring-(--primary-accent)/25',
-  'dark:border-white/10 md:text-sm',
-);
+import { useNavigate } from 'react-router-dom';
 
 export function ForgotPasswordForm() {
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
+  const [password, setPassword] = useState('');
+  const [passwordConfirm, setPasswordConfirm] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [codeSent, setCodeSent] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<
@@ -38,9 +39,12 @@ export function ForgotPasswordForm() {
   const [pending, setPending] = useState(false);
 
   const { user, refresh } = useAuthContext();
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const signedIn = Boolean(user);
+  const passwordToggleLabel = showPassword
+    ? t('auth.hidePassword')
+    : t('auth.showPassword');
 
   useEffect(() => {
     if (user?.email) {
@@ -51,10 +55,7 @@ export function ForgotPasswordForm() {
   const handleSendCode = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const formData = new FormData(e.target as HTMLFormElement);
-    const parsed = forgotPasswordEmailSchema.safeParse({
-      email: formData.get('email'),
-    });
+    const parsed = forgotPasswordEmailSchema.safeParse({ email });
     if (!parsed.success) {
       setFieldErrors(fieldErrorsFromZod(parsed.error));
       return;
@@ -81,10 +82,9 @@ export function ForgotPasswordForm() {
   const handleResetPassword = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const formData = new FormData(e.target as HTMLFormElement);
     const parsed = resetPasswordFormSchema.safeParse({
-      password: formData.get('password'),
-      passwordConfirm: formData.get('passwordConfirm'),
+      password,
+      passwordConfirm,
     });
     if (!parsed.success) {
       setResetFieldErrors(fieldErrorsFromZod(parsed.error));
@@ -94,9 +94,7 @@ export function ForgotPasswordForm() {
 
     const trimmedCode = code.trim();
     if (!trimmedCode) {
-      toast.error(
-        locale === 'ru' ? 'Введите код сброса' : 'Enter the reset code',
-      );
+      toast.error(t('auth.enterResetCode'));
       return;
     }
 
@@ -111,11 +109,7 @@ export function ForgotPasswordForm() {
         },
       );
       await refresh();
-      toast.success(
-        locale === 'ru'
-          ? 'Пароль обновлён. Вы вошли в систему.'
-          : 'Password updated. You are signed in.',
-      );
+      toast.success(t('auth.passwordUpdated'));
       navigate(getHomeRouteByRole(signedInUser.role), { replace: true });
     } catch (err) {
       toast.error(apiErrorMessage(err));
@@ -141,260 +135,199 @@ export function ForgotPasswordForm() {
   };
 
   return (
-    <div className="flex w-full min-w-0 flex-col pb-2">
-      <div className="mx-auto flex w-full max-w-[420px] flex-col gap-4 px-0 py-6 pb-1 min-[480px]:gap-5">
-        {!codeSent ? (
-          <form
-            className="flex flex-col gap-4 min-[480px]:gap-5 p-1"
-            onSubmit={handleSendCode}
-            noValidate
-          >
-            <p className="font-(family-name:--font-dm-sans) text-sm text-(--text-secondary)">
-              {signedIn ? (
-                <>
-                  {locale === 'ru'
-                    ? 'Вы уже вошли. Мы отправим одноразовый код на '
-                    : "You're signed in. We'll send a one-time code to "}
-                  <span className="font-medium text-(--text-primary)">
-                    {user?.email}
-                  </span>
-                  {locale === 'ru'
-                    ? '. Используйте его ниже для установки нового пароля — старый пароль не нужен.'
-                    : '. Use it below to set a new password — no need to know the old one.'}
-                </>
-              ) : (
-                <>
-                  {locale === 'ru'
-                    ? 'Введите email аккаунта. Мы отправим одноразовый код на эту почту.'
-                    : 'Enter the email for your account. We will send a one-time code to this email.'}
-                </>
-              )}
-            </p>
-            <div>
-              <label
-                htmlFor="forgot-email"
-                className="mb-2 block font-(family-name:--font-dm-sans) text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-(--text-secondary)"
-              >
-                {t('auth.email')}
-              </label>
-              <Input
-                id="forgot-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(ev) => setEmail(ev.target.value)}
-                readOnly={signedIn}
-                aria-readonly={signedIn}
-                aria-invalid={!!fieldErrors.email}
-                className={cn(
-                  fieldClass,
-                  fieldErrors.email && 'border-destructive',
-                  signedIn && 'cursor-not-allowed opacity-90',
-                )}
-              />
-              {fieldErrors.email ? (
-                <p
-                  className="mt-1.5 font-(family-name:--font-dm-sans) text-xs text-destructive"
-                  role="alert"
-                >
-                  {fieldErrors.email}
-                </p>
-              ) : null}
-            </div>
-            <Button
-              variant="cta"
-              size="cta"
-              className="w-full"
-              type="submit"
-              disabled={pending}
+    <div className="w-full min-w-0">
+      <AuthHeading
+        title={t('auth.resetPasswordTitle')}
+        subtitle={
+          codeSent
+            ? t('auth.resetForEmail', { email })
+            : signedIn
+              ? t('auth.signedInReset')
+              : t('auth.forgotEmailHint')
+        }
+      />
+      {!codeSent ? (
+        <form
+          className="flex flex-col gap-2.5"
+          onSubmit={handleSendCode}
+          noValidate
+        >
+          <div>
+            <label
+              htmlFor="forgot-email"
+              className={cn(authLabelClass, 'mb-1 block')}
             >
-              {pending
-                ? locale === 'ru'
-                  ? 'Отправка...'
-                  : 'Sending...'
-                : t('auth.sendResetCode')}
-            </Button>
-            <p className="text-center font-(family-name:--font-dm-sans) text-sm text-(--text-secondary)">
-              {signedIn ? (
-                <Link
-                  to="/app/profile"
-                  className="font-semibold text-(--primary-accent) transition-opacity hover:opacity-90"
-                >
-                  {t('auth.backToProfile')}
-                </Link>
-              ) : (
-                <Link
-                  to="/auth/login"
-                  className="font-semibold text-(--primary-accent) transition-opacity hover:opacity-90"
-                >
-                  {t('auth.backToLogin')}
-                </Link>
+              {t('auth.email')}
+            </label>
+            <Input
+              id="forgot-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              readOnly={signedIn}
+              aria-readonly={signedIn}
+              aria-invalid={!!fieldErrors.email}
+              className={cn(
+                authFieldClass,
+                fieldErrors.email && 'border-destructive',
+                signedIn && 'cursor-not-allowed opacity-90',
               )}
-            </p>
-          </form>
-        ) : (
-          <form
-            className="flex flex-col gap-4 min-[480px]:gap-5 p-1"
-            onSubmit={handleResetPassword}
-            noValidate
+            />
+            <AuthFieldError message={fieldErrors.email} />
+          </div>
+          <Button
+            variant="cta"
+            size="cta"
+            className="w-full"
+            type="submit"
+            disabled={pending}
           >
-            <p className="font-(family-name:--font-dm-sans) text-sm text-(--text-secondary)">
-              {locale === 'ru' ? 'Введите код для ' : 'Enter the code for '}
-              <span className="font-medium text-(--text-primary)">
-                {email}
-              </span>{' '}
-              {locale === 'ru'
-                ? 'и задайте новый пароль.'
-                : 'and choose a new password.'}
-            </p>
-            <div>
-              <label
-                htmlFor="forgot-code"
-                className="mb-2 block font-(family-name:--font-dm-sans) text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-(--text-secondary)"
+            {pending ? t('auth.sending') : t('auth.sendResetCode')}
+          </Button>
+          <p className="text-center font-(family-name:--font-dm-sans) text-sm text-(--text-secondary)">
+            {signedIn ? (
+              <BackLink
+                to="/app/profile"
+                className="h-auto px-0 font-(family-name:--font-dm-sans) text-sm font-semibold text-(--primary-accent) hover:bg-transparent hover:opacity-90"
               >
-                {locale === 'ru' ? 'Код сброса' : 'Reset code'}
-              </label>
+                {t('auth.backToProfile')}
+              </BackLink>
+            ) : (
+              <BackLink
+                to="/auth/login"
+                className="h-auto px-0 font-(family-name:--font-dm-sans) text-sm font-semibold text-(--primary-accent) hover:bg-transparent hover:opacity-90"
+              >
+                {t('auth.backToLogin')}
+              </BackLink>
+            )}
+          </p>
+        </form>
+      ) : (
+        <form
+          className="flex flex-col gap-2.5"
+          onSubmit={handleResetPassword}
+          noValidate
+        >
+          <div>
+            <label
+              htmlFor="forgot-code"
+              className={cn(authLabelClass, 'mb-1 block')}
+            >
+              {t('auth.resetCode')}
+            </label>
+            <Input
+              id="forgot-code"
+              name="code"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              placeholder="123456"
+              value={code}
+              onChange={(event) => setCode(event.target.value)}
+              className={authFieldClass}
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="forgot-new-password"
+              className={cn(authLabelClass, 'mb-1 block')}
+            >
+              {t('auth.newPassword')}
+            </label>
+            <div className="relative">
               <Input
-                id="forgot-code"
-                name="code"
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                placeholder="123456"
-                value={code}
-                onChange={(ev) => setCode(ev.target.value)}
-                className={fieldClass}
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="forgot-new-password"
-                className="mb-2 block font-(family-name:--font-dm-sans) text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-(--text-secondary)"
-              >
-                {locale === 'ru' ? 'Новый пароль' : 'New password'}
-              </label>
-              <div className="relative">
-                <Input
-                  id="forgot-new-password"
-                  name="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="new-password"
-                  aria-invalid={!!resetFieldErrors.password}
-                  className={cn(
-                    fieldClass,
-                    'pr-12',
-                    resetFieldErrors.password && 'border-destructive',
-                  )}
-                />
-                <button
-                  type="button"
-                  className="absolute right-3 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-xl text-(--text-secondary) transition-colors hover:text-(--text-primary)"
-                  aria-label={
-                    showPassword
-                      ? locale === 'ru'
-                        ? 'Скрыть пароль'
-                        : 'Hide password'
-                      : locale === 'ru'
-                        ? 'Показать пароль'
-                        : 'Show password'
-                  }
-                  onClick={() => setShowPassword((v) => !v)}
-                >
-                  {showPassword ? (
-                    <EyeOff className="size-4.5" strokeWidth={1.5} />
-                  ) : (
-                    <Eye className="size-4.5" strokeWidth={1.5} />
-                  )}
-                </button>
-              </div>
-              {resetFieldErrors.password ? (
-                <p
-                  className="mt-1.5 font-(family-name:--font-dm-sans) text-xs text-destructive"
-                  role="alert"
-                >
-                  {resetFieldErrors.password}
-                </p>
-              ) : null}
-            </div>
-            <div>
-              <label
-                htmlFor="forgot-confirm-password"
-                className="mb-2 block font-(family-name:--font-dm-sans) text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-(--text-secondary)"
-              >
-                {locale === 'ru'
-                  ? 'Подтвердите новый пароль'
-                  : 'Confirm new password'}
-              </label>
-              <Input
-                id="forgot-confirm-password"
-                name="passwordConfirm"
+                id="forgot-new-password"
+                name="password"
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="new-password"
-                aria-invalid={!!resetFieldErrors.passwordConfirm}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder={t('auth.passwordPlaceholder')}
+                aria-invalid={!!resetFieldErrors.password}
                 className={cn(
-                  fieldClass,
-                  resetFieldErrors.passwordConfirm && 'border-destructive',
+                  authFieldClass,
+                  'pr-11',
+                  resetFieldErrors.password && 'border-destructive',
                 )}
               />
-              {resetFieldErrors.passwordConfirm ? (
-                <p
-                  className="mt-1.5 font-(family-name:--font-dm-sans) text-xs text-destructive"
-                  role="alert"
-                >
-                  {resetFieldErrors.passwordConfirm}
-                </p>
-              ) : null}
+              <AuthPasswordToggle
+                shown={showPassword}
+                onToggle={() => setShowPassword((value) => !value)}
+                label={passwordToggleLabel}
+              />
             </div>
-            <Button
-              variant="cta"
-              size="cta"
-              className="w-full"
-              type="submit"
+            <AuthFieldError message={resetFieldErrors.password} />
+          </div>
+          <div>
+            <label
+              htmlFor="forgot-confirm-password"
+              className={cn(authLabelClass, 'mb-1 block')}
+            >
+              {t('auth.confirmNewPassword')}
+            </label>
+            <Input
+              id="forgot-confirm-password"
+              name="passwordConfirm"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              value={passwordConfirm}
+              onChange={(event) => setPasswordConfirm(event.target.value)}
+              placeholder={t('auth.confirmPasswordPlaceholder')}
+              aria-invalid={!!resetFieldErrors.passwordConfirm}
+              className={cn(
+                authFieldClass,
+                resetFieldErrors.passwordConfirm && 'border-destructive',
+              )}
+            />
+            <AuthFieldError message={resetFieldErrors.passwordConfirm} />
+          </div>
+          <Button
+            variant="cta"
+            size="cta"
+            className="w-full"
+            type="submit"
+            disabled={pending}
+          >
+            {pending ? t('auth.saving') : t('auth.savePasswordAndSignIn')}
+          </Button>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <button
+              type="button"
+              className="font-(family-name:--font-dm-sans) text-sm font-medium text-(--primary-accent) transition-opacity hover:opacity-90 disabled:opacity-50"
+              onClick={handleResendCode}
               disabled={pending}
             >
-              {pending ? t('auth.saving') : t('auth.savePasswordAndSignIn')}
-            </Button>
-            <div className="flex flex-col gap-2 sm:flex-row sm:justify-between">
+              {t('auth.resendCode')}
+            </button>
+            {signedIn ? (
+              <BackLink
+                to="/app/profile"
+                className="h-auto px-0 font-(family-name:--font-dm-sans) text-sm font-normal text-(--text-secondary) hover:bg-transparent hover:text-(--text-primary)"
+              >
+                {t('auth.backToProfile')}
+              </BackLink>
+            ) : (
               <button
                 type="button"
-                className="font-(family-name:--font-dm-sans) text-sm font-medium text-(--primary-accent) transition-opacity hover:opacity-90 disabled:opacity-50"
-                onClick={handleResendCode}
+                className="font-(family-name:--font-dm-sans) text-sm text-(--text-secondary) transition-colors hover:text-(--text-primary)"
+                onClick={() => {
+                  setCodeSent(false);
+                  setCode('');
+                  setPassword('');
+                  setPasswordConfirm('');
+                  setResetFieldErrors({});
+                }}
                 disabled={pending}
               >
-                {t('auth.resendCode')}
+                {t('auth.useDifferentEmail')}
               </button>
-              {signedIn ? (
-                <Link
-                  to="/app/profile"
-                  className="font-(family-name:--font-dm-sans) text-sm text-(--text-secondary) transition-colors hover:text-(--text-primary)"
-                >
-                  {t('auth.backToProfile')}
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  className="font-(family-name:--font-dm-sans) text-sm text-(--text-secondary) transition-colors hover:text-(--text-primary)"
-                  onClick={() => {
-                    setCodeSent(false);
-                    setCode('');
-                  }}
-                  disabled={pending}
-                >
-                  {locale === 'ru'
-                    ? 'Использовать другой email'
-                    : 'Use a different email'}
-                </button>
-              )}
-            </div>
-          </form>
-        )}
-
-        <p className="mx-auto w-full max-w-[420px] pt-3 pb-1 text-center font-(family-name:--font-jetbrains-mono) text-[10px] uppercase leading-relaxed tracking-[0.14em] text-(--text-secondary)/75 min-[480px]:pt-4 min-[480px]:pb-2 min-[480px]:text-[11px]">
-          © {new Date().getFullYear()} QuizoO Educational Labs
-        </p>
-      </div>
+            )}
+          </div>
+        </form>
+      )}
     </div>
   );
 }

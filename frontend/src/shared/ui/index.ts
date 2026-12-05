@@ -1,4 +1,5 @@
 export { Badge, badgeVariants } from './badge';
+export { BackLink } from './back-link';
 export { Brand } from './brand';
 export { Button, buttonVariants } from './button';
 export { EmptyState } from './empty-state';
@@ -15,3 +16,6 @@ export {
 } from './card';
 export { Input } from './input';
 export { Label } from './label';
+export { ModuleBadge } from './module-badge';
+export type { ModuleBadgeProps } from './module-badge';
+export { ThemeLocaleControls } from './theme-locale-controls';

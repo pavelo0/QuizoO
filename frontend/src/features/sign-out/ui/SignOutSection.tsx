@@ -25,9 +25,13 @@ const profileSectionClass =
 export function SignOutButton({
   className,
   onSignedOut,
+  variant = 'ghost',
+  size,
 }: {
   className?: string;
   onSignedOut?: () => void;
+  variant?: 'ghost' | 'outlineSoft' | 'destructive';
+  size?: 'default' | 'outlineCompact';
 }) {
   const { signOutLocal } = useAuthContext();
   const { t } = useI18n();
@@ -55,9 +59,11 @@ export function SignOutButton({
     <>
       <Button
         type="button"
-        variant="ghost"
+        variant={variant}
+        size={size}
         className={cn(
-          'h-11 gap-2 rounded-xl px-3 text-sm font-medium text-(--text-primary)',
+          variant === 'ghost' &&
+            'h-11 gap-2 rounded-xl px-3 text-sm font-medium text-(--text-primary)',
           className,
         )}
         onClick={() => setLogoutOpen(true)}
@@ -114,7 +120,11 @@ export function SignOutSection() {
       <p className="mt-1 font-(family-name:--font-dm-sans) text-sm text-(--text-secondary)">
         {t('profile.sessionHint')}
       </p>
-      <SignOutButton className="mt-3" />
+      <SignOutButton
+        variant="destructive"
+        size="outlineCompact"
+        className="mt-4"
+      />
     </section>
   );
 }

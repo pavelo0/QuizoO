@@ -1,0 +1,249 @@
+@startuml
+left to right direction
+skinparam dpi 200
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam linetype ortho
+skinparam roundcorner 0
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam nodesep 28
+skinparam ranksep 36
+skinparam entityBackgroundColor #FFFFFF
+skinparam entityBorderColor #000000
+skinparam entityFontColor #000000
+skinparam entityHeaderBackgroundColor #FFFFFF
+hide circle
+hide empty members
+
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+  FontName Helvetica
+  FontSize 12
+  HeaderBackgroundColor #FFFFFF
+  HeaderFontColor #000000
+  HeaderFontName Helvetica
+  HeaderFontSize 13
+  HeaderFontStyle bold
+  AttributeFontColor #000000
+  AttributeFontName Helvetica
+  AttributeFontSize 11
+}
+skinparam arrow {
+  Color #000000
+  FontColor #000000
+  Thickness 1
+}
+
+entity "users" as users {
+  PK  id
+  --
+  email
+  passwordHash
+  username
+  role
+  isBlocked
+  oauthProvider
+  oauthId
+  emailVerified
+  emailVerificationCode
+  emailVerificationExpiresAt
+  passwordResetCode
+  passwordResetExpiresAt
+  avatarMime
+  createdAt
+  updatedAt
+}
+
+entity "modules" as modules {
+  PK  id
+  --
+  FK  userId
+  --
+  title
+  description
+  type
+  customScoring
+  createdAt
+  updatedAt
+}
+
+entity "cards" as cards {
+  PK  id
+  --
+  FK  moduleId
+  --
+  question
+  answer
+  orderIndex
+  createdAt
+}
+
+entity "questions" as questions {
+  PK  id
+  --
+  FK  moduleId
+  --
+  questionText
+  type
+  allowMultipleAnswers
+  questionImageMime
+  orderIndex
+  acceptedVariants
+  points
+  createdAt
+}
+
+entity "matching_pairs" as matching_pairs {
+  PK  id
+  --
+  FK  questionId
+  --
+  leftItem
+  rightItem
+}
+
+entity "question_options" as question_options {
+  PK  id
+  --
+  FK  questionId
+  --
+  text
+  isCorrect
+}
+
+entity "ordering_items" as ordering_items {
+  PK  id
+  --
+  FK  questionId
+  --
+  text
+  correctOrder
+}
+
+entity "fill_blanks" as fill_blanks {
+  PK  id
+  --
+  FK  questionId
+  --
+  blankIndex
+  answer
+  acceptedVariants
+}
+
+entity "flashcard_sessions" as flashcard_sessions {
+  PK  id
+  --
+  FK  userId
+  FK  moduleId
+  --
+  totalCards
+  knownCount
+  unknownCount
+  completedAt
+}
+
+entity "quiz_sessions" as quiz_sessions {
+  PK  id
+  --
+  FK  userId
+  FK  moduleId
+  FK  assignmentId
+  --
+  totalQuestions
+  correctCount
+  scorePercent
+  pointsEarned
+  pointsMax
+  completedAt
+}
+
+entity "quiz_assignments" as quiz_assignments {
+  PK  id
+  --
+  FK  userId
+  FK  moduleId
+  --
+  code
+  deadline
+  revokedAt
+  createdAt
+}
+
+entity "quiz_assignment_saves" as quiz_assignment_saves {
+  PK  id
+  --
+  FK  userId
+  FK  assignmentId
+  --
+  createdAt
+}
+
+entity "xp_events" as xp_events {
+  PK  id
+  --
+  FK  userId
+  --
+  activity
+  sourceId
+  points
+  createdAt
+}
+
+entity "quiz_answers" as quiz_answers {
+  PK  id
+  --
+  FK  sessionId
+  FK  questionId
+  --
+  userAnswer
+  isCorrect
+}
+
+entity "study_sets" as study_sets {
+  PK  id
+  --
+  FK  userId
+  --
+  title
+  createdAt
+  updatedAt
+}
+
+entity "study_set_modules" as study_set_modules {
+  PK, FK  setId
+  PK, FK  moduleId
+  --
+  orderIndex
+}
+
+users ||--o{ modules
+users ||--o{ flashcard_sessions
+users ||--o{ quiz_sessions
+users ||--o{ quiz_assignments
+users ||--o{ quiz_assignment_saves
+users ||--o{ xp_events
+users ||--o{ study_sets
+
+modules ||--o{ cards
+modules ||--o{ questions
+modules ||--o{ flashcard_sessions
+modules ||--o{ quiz_sessions
+modules ||--o{ quiz_assignments
+modules ||--o{ study_set_modules
+
+questions ||--o{ matching_pairs
+questions ||--o{ question_options
+questions ||--o{ ordering_items
+questions ||--o{ fill_blanks
+questions ||--o{ quiz_answers
+
+quiz_sessions ||--o{ quiz_answers
+quiz_assignments |o--o{ quiz_sessions
+quiz_assignments ||--o{ quiz_assignment_saves
+study_sets ||--o{ study_set_modules
+
+@enduml

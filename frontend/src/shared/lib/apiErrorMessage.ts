@@ -24,6 +24,8 @@ export function apiErrorMessage(error: unknown): string {
 const KNOWN_ERROR_KEYS: Record<string, string> = {
   'Something went wrong': 'errors.generic',
   'Invalid display name': 'errors.invalidDisplayName',
+  'Module access is off': 'errors.moduleAccessOff',
+  'This module already has a live code': 'errors.liveCodeExists',
 };
 
 export function apiErrorKey(error: unknown): string | null {

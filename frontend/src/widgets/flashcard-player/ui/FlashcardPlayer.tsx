@@ -1,5 +1,4 @@
-import { Button } from '@/shared/ui/button';
-import { Link } from 'react-router-dom';
+import { BackLink } from '@/shared/ui/back-link';
 import { useFlashcardStudy } from '../model/useFlashcardStudy';
 import { FlashcardResultView } from './FlashcardResultView';
 import { FlashcardStudyView } from './FlashcardStudyView';
@@ -29,14 +28,9 @@ export function FlashcardPlayer() {
             ? t('edit.common.wrongTypeFlash')
             : t('edit.common.moduleNotFound')}
         </p>
-        <Button
-          asChild
-          className="mt-6 rounded-xl"
-          variant="outline"
-          size="outlineCompact"
-        >
-          <Link to="/app">{t('common.backToDashboard')}</Link>
-        </Button>
+        <BackLink to="/app" className="mt-6">
+          {t('common.backToDashboard')}
+        </BackLink>
       </div>
     );
   }
@@ -48,16 +42,9 @@ export function FlashcardPlayer() {
           {t('flashStudy.noCardsToStart')}
         </p>
         <div className="mt-6 flex items-center justify-center gap-3">
-          <Button
-            asChild
-            variant="outline"
-            size="outlineCompact"
-            className="rounded-xl"
-          >
-            <Link to={`/app/modules/${encodeURIComponent(moduleId)}/edit`}>
-              {t('common.backToModule')}
-            </Link>
-          </Button>
+          <BackLink to={`/app/modules/${encodeURIComponent(moduleId)}/edit`}>
+            {t('common.backToModule')}
+          </BackLink>
         </div>
       </div>
     );

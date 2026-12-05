@@ -1,6 +1,6 @@
 import { SignOutButton } from '@/features/sign-out';
 import { useAuthContext } from '@/features/auth-session';
-import { Button } from '@/shared/ui';
+import { ThemeLocaleControls } from '@/shared/ui';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar';
 import {
   profileAvatarBackground,
@@ -8,13 +8,12 @@ import {
 } from '@/shared/lib/profileAvatar';
 import { useI18n } from '@/shared/i18n/useI18n';
 import { cn } from '@/shared/lib/utils';
-import { useTheme } from '@/shared/ui/theme/useTheme';
 import {
   BarChart3,
   BookOpen,
+  ClipboardList,
+  Layers,
   LayoutDashboard,
-  Moon,
-  Sun,
   Undo2,
   Users,
   X,
@@ -34,8 +33,7 @@ const ServiceBurger = ({
   onExitComplete,
 }: ServiceBurgerProps) => {
   const [visible, setVisible] = useState(false);
-  const { theme, toggle } = useTheme();
-  const { locale, setLocale, t } = useI18n();
+  const { t } = useI18n();
   const { user } = useAuthContext();
 
   const hasCustomAvatar = Boolean(user?.avatarMime);
@@ -148,7 +146,11 @@ const ServiceBurger = ({
             onClick={onDismiss}
             className={linkClass}
           >
-            <LayoutDashboard className="size-5 shrink-0" strokeWidth={1.75} />
+            {isAdmin ? (
+              <LayoutDashboard className="size-5 shrink-0" strokeWidth={1.75} />
+            ) : (
+              <BookOpen className="size-5 shrink-0" strokeWidth={1.75} />
+            )}
             {isAdmin ? t('admin.overviewTitle') : t('modules.myModules')}
           </NavLink>
           {isAdmin ? (
@@ -180,49 +182,33 @@ const ServiceBurger = ({
             </>
           ) : null}
           {!isAdmin ? (
-            <NavLink
-              to="/app/statistics"
-              onClick={onDismiss}
-              className={linkClass}
-            >
-              <BarChart3 className="size-5 shrink-0" strokeWidth={1.75} />
-              {t('common.statistics')}
-            </NavLink>
+            <>
+              <NavLink to="/app/sets" onClick={onDismiss} className={linkClass}>
+                <Layers className="size-5 shrink-0" strokeWidth={1.75} />
+                {t('studySets.title')}
+              </NavLink>
+              <NavLink
+                to="/app/assignments"
+                onClick={onDismiss}
+                className={linkClass}
+              >
+                <ClipboardList className="size-5 shrink-0" strokeWidth={1.75} />
+                {t('assignments.title')}
+              </NavLink>
+              <NavLink
+                to="/app/statistics"
+                onClick={onDismiss}
+                className={linkClass}
+              >
+                <BarChart3 className="size-5 shrink-0" strokeWidth={1.75} />
+                {t('common.statistics')}
+              </NavLink>
+            </>
           ) : null}
         </nav>
 
         <div className="flex shrink-0 flex-col gap-3 border-t border-(--border-default) p-5">
-          <Button
-            type="button"
-            variant="outlineSoft"
-            size="cta"
-            className="w-full gap-2"
-            onClick={() => {
-              toggle();
-            }}
-            aria-label={
-              theme === 'dark' ? t('common.lightMode') : t('common.darkMode')
-            }
-          >
-            {theme === 'dark' ? (
-              <Sun className="size-4" strokeWidth={1.5} />
-            ) : (
-              <Moon className="size-4" strokeWidth={1.5} />
-            )}
-            {theme === 'dark' ? t('common.lightMode') : t('common.darkMode')}
-          </Button>
-
-          <Button
-            type="button"
-            variant="outlineSoft"
-            size="cta"
-            className="w-full gap-2"
-            aria-label={t('common.language')}
-            onClick={() => setLocale(locale === 'en' ? 'ru' : 'en')}
-          >
-            <span className="text-xs font-semibold uppercase">{locale}</span>
-            {t('common.language')}
-          </Button>
+          <ThemeLocaleControls />
 
           <Link
             to="/app/profile"

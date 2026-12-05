@@ -43,8 +43,40 @@ export async function fetchRecentModuleActivity(params?: {
   return normalizeActivityPage(data);
 }
 
+export const MODULE_PAGE_SIZES = [16, 32, 64] as const;
+export type ModulePageSize = (typeof MODULE_PAGE_SIZES)[number];
+
+export type ModuleListPageQuery = {
+  page: number;
+  limit: ModulePageSize;
+  search?: string;
+  type?: ModuleType;
+  sort?: 'updated' | 'title';
+};
+
+export type ModuleListPage = {
+  items: ModuleListItem[];
+  total: number;
+  page: number;
+  limit: ModulePageSize;
+};
+
 export async function fetchModuleList() {
   const { data } = await apiClient.get<ModuleListItem[]>('/modules');
+  return data;
+}
+
+export async function fetchModulePage(query: ModuleListPageQuery) {
+  const search = query.search?.trim();
+  const { data } = await apiClient.get<ModuleListPage>('/modules', {
+    params: {
+      page: query.page,
+      limit: query.limit,
+      search: search ? search : undefined,
+      type: query.type,
+      sort: query.sort,
+    },
+  });
   return data;
 }
 

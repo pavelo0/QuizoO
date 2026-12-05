@@ -17,6 +17,11 @@ services:
     build:
       context: ./backend
     restart: unless-stopped
+    # Google OAuth and SMTP are read from backend/.env. Values in this
+    # environment block override env_file, and empty ${VAR:-} from the root
+    # .env would wipe them (Google 400, SMTP auth failure).
+    env_file:
+      - ./backend/.env
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-quizoo_user}:${POSTGRES_PASSWORD:-quizoo_pass}@postgres:5432/${POSTGRES_DB:-quizoo}?schema=public
       PORT: 3001
@@ -24,15 +29,6 @@ services:
       JWT_SECRET: ${JWT_SECRET:-local_docker_dev_secret_change_me}
       CORS_ORIGIN: ${CORS_ORIGIN:-https://localhost,http://localhost}
       AUTH_FRONTEND_URL: ${AUTH_FRONTEND_URL:-https://localhost}
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
-      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
-      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_SECURE: ${SMTP_SECURE:-false}
-      SMTP_USER: ${SMTP_USER:-}
-      SMTP_PASS: ${SMTP_PASS:-}
-      SMTP_FROM: ${SMTP_FROM:-QuizoO <no-reply@quizoo.local>}
     depends_on:
       - postgres
     volumes:

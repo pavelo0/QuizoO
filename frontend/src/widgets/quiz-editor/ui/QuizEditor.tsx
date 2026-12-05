@@ -17,6 +17,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/shared/ui/alert-dialog';
+import { BackLink } from '@/shared/ui/back-link';
 import { Button } from '@/shared/ui/button';
 import { FocusBar } from '@/shared/ui/focus-bar';
 import {
@@ -48,6 +49,7 @@ import {
 } from '@/entities/module';
 import { MAX_MODULE_TITLE_LENGTH } from '@/shared/config/module';
 import { clearQuizDraftInflight } from '@/features/create-module';
+import { ModuleAccessControl } from '@/features/manage-quiz-assignment';
 import {
   SESSION_TIMER_DURATION_OPTIONS_SEC,
   readQuizTimerDurationSec,
@@ -98,7 +100,6 @@ import {
 } from 'react';
 import { toast } from 'react-hot-toast';
 import {
-  Link,
   useBlocker,
   useNavigate,
   useParams,
@@ -731,14 +732,9 @@ export function QuizEditor() {
             ? t('edit.common.wrongTypeQuiz')
             : t('edit.common.moduleNotFound')}
         </p>
-        <Button
-          asChild
-          className="mt-6 rounded-xl"
-          variant="outline"
-          size="outlineCompact"
-        >
-          <Link to="/app">{t('common.backToDashboard')}</Link>
-        </Button>
+        <BackLink to="/app" className="mt-6">
+          {t('common.backToDashboard')}
+        </BackLink>
       </div>
     );
   }
@@ -828,7 +824,11 @@ export function QuizEditor() {
                   </li>
                 </ul>
               </div>
-              <div className="shrink-0 self-stretch">
+              <div className="flex w-full shrink-0 flex-col gap-4 lg:w-80">
+                <ModuleAccessControl
+                  moduleId={moduleId}
+                  questionCount={questions.length}
+                />
                 <div className="mb-3 flex items-center justify-end gap-2">
                   <Button
                     type="button"
@@ -1193,7 +1193,7 @@ export function QuizEditor() {
         />
 
         <Dialog open={importHelpOpen} onOpenChange={setImportHelpOpen}>
-          <DialogContent className="w-[min(52rem,calc(100%-2rem))] max-w-4xl">
+          <DialogContent className="w-[min(52rem,calc(100%-2rem))] max-w-4xl sm:max-w-4xl">
             <DialogHeader>
               <DialogTitle>{t('editQuiz.importFormatHelpTitle')}</DialogTitle>
               <DialogDescription>

@@ -1,4 +1,10 @@
 import { Button } from '@/shared/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/shared/ui/dropdown-menu';
 import { Card, CardContent, CardFooter } from '@/shared/ui/card';
 import {
   AlertDialog,
@@ -14,7 +20,7 @@ import { useI18n } from '@/shared/i18n/useI18n';
 import { cn } from '@/shared/lib/utils';
 import type { ModuleListItem } from '@/entities/module';
 import { ClipboardList, Clock, Layers, Trash2 } from 'lucide-react';
-import { ModuleBadge } from './ModuleBadge';
+import { ModuleBadge } from '@/shared/ui/module-badge';
 import { memo, useCallback, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
@@ -48,6 +54,8 @@ function DashboardModuleCardInner({
   const { locale, t } = useI18n();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deletePending, setDeletePending] = useState(false);
+  const studySets = module.studySets ?? [];
+  const [primarySet, ...otherSets] = studySets;
   const isFlash = module.type === 'FLASHCARD';
   const count = isFlash ? module.cardCount : module.questionCount;
   const canStart = count > 0;
@@ -67,6 +75,13 @@ function DashboardModuleCardInner({
     void navigate(studyHref);
   }, [navigate, studyHref]);
 
+  const openSet = useCallback(
+    (setId: string) => {
+      void navigate(`/app/sets/${encodeURIComponent(setId)}`);
+    },
+    [navigate],
+  );
+
   const handleDelete = useCallback(async () => {
     setDeletePending(true);
     try {
@@ -82,7 +97,7 @@ function DashboardModuleCardInner({
   }, [module.id, onModuleDeleted, t]);
 
   return (
-    <>
+    <div className="h-full">
       <Card
         role="link"
         tabIndex={0}
@@ -95,24 +110,73 @@ function DashboardModuleCardInner({
           }
         }}
         className={cn(
-          'min-h-[290px] gap-0 rounded-[17px] border border-(--border-default) bg-(--surface-color) py-0 shadow-none ring-0',
-          'cursor-pointer transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_color-mix(in_srgb,var(--text-primary)_8%,transparent)]',
+          'landing-card flex h-full min-h-[290px] flex-col gap-0 rounded-[17px] border border-(--border-default) bg-(--surface-color) py-0 shadow-none ring-0',
+          'cursor-pointer',
           'focus-visible:border-(--primary-accent) focus-visible:ring-2 focus-visible:ring-(--primary-accent)/25 focus-visible:outline-none',
         )}
       >
-        <CardContent className="flex flex-col px-5 pt-5 pb-0">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div className="flex flex-wrap gap-2">
-              <ModuleBadge variant="mint">
+        <CardContent className="flex flex-1 flex-col px-5 pt-5 pb-0">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-hidden">
+              <ModuleBadge variant="mint" className="shrink-0">
                 {isFlash
                   ? t('modules.moduleTypeFlashcards')
                   : t('modules.moduleTypeQuiz')}
               </ModuleBadge>
-              <ModuleBadge variant="violet">
+              <ModuleBadge variant="violet" className="shrink-0">
                 {isFlash
                   ? t('modules.cards', { count })
                   : t('modules.questions', { count })}
               </ModuleBadge>
+              {primarySet ? (
+                <button
+                  type="button"
+                  className="set-chip-target inline-flex max-w-[11rem] min-w-0 shrink rounded-full border-0 bg-transparent p-0 focus-visible:outline-none"
+                  title={primarySet.title}
+                  aria-label={t('modules.openSet', { title: primarySet.title })}
+                  onKeyDown={(event) => event.stopPropagation()}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    openSet(primarySet.id);
+                  }}
+                >
+                  <ModuleBadge
+                    variant="amber"
+                    className="set-chip max-w-full min-w-0"
+                  >
+                    <span className="truncate">{primarySet.title}</span>
+                  </ModuleBadge>
+                </button>
+              ) : null}
+              {otherSets.length > 0 ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className="set-chip-target inline-flex shrink-0 rounded-full border-0 bg-transparent p-0 focus-visible:outline-none"
+                      aria-label={t('modules.moreSetsLabel', {
+                        count: otherSets.length,
+                      })}
+                      onKeyDown={(event) => event.stopPropagation()}
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      <ModuleBadge variant="amber" className="set-chip">
+                        {t('modules.moreSets', { count: otherSets.length })}
+                      </ModuleBadge>
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start">
+                    {otherSets.map((set) => (
+                      <DropdownMenuItem
+                        key={set.id}
+                        onSelect={() => openSet(set.id)}
+                      >
+                        {set.title}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : null}
             </div>
             <Button
               type="button"
@@ -132,11 +196,11 @@ function DashboardModuleCardInner({
           </div>
           <h3
             id={titleId}
-            className="mt-4 font-(family-name:--font-dm-sans) text-lg font-bold text-(--text-primary)"
+            className="mt-4 line-clamp-3 min-h-[5.25rem] font-(family-name:--font-dm-sans) text-lg font-bold text-(--text-primary)"
           >
             {module.title}
           </h3>
-          <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-(--text-secondary)">
+          <p className="mt-2 line-clamp-3 min-h-[calc(0.875rem*1.625*3)] text-sm leading-relaxed text-(--text-secondary)">
             {module.description?.trim() || t('modules.noDescription')}
           </p>
           <div className="mt-4 flex items-center gap-1.5 text-xs text-(--text-secondary)">
@@ -152,7 +216,7 @@ function DashboardModuleCardInner({
             </span>
           </div>
         </CardContent>
-        <CardFooter className="flex flex-col border-0 px-5 pt-5 pb-5">
+        <CardFooter className="mt-auto flex flex-col border-0 px-5 pt-5 pb-5">
           <Button
             type="button"
             disabled={!canStart}
@@ -169,7 +233,7 @@ function DashboardModuleCardInner({
             }
             variant={isFlash ? 'cta' : 'quiz'}
             size="cta"
-            className="w-full"
+            className="mt-auto w-full"
           >
             {isFlash ? (
               <>
@@ -222,7 +286,7 @@ function DashboardModuleCardInner({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </>
+    </div>
   );
 }
 

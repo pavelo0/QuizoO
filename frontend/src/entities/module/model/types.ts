@@ -94,6 +94,12 @@ export interface CreateModuleResult {
   updatedAt: string;
 }
 
+/** Тематический набор, в который входит модуль. */
+export interface ModuleStudySetRef {
+  id: string;
+  title: string;
+}
+
 /** Элемент списка из `GET /modules` */
 export interface ModuleListItem {
   id: ModuleId;
@@ -105,6 +111,7 @@ export interface ModuleListItem {
   cardCount: number;
   questionCount: number;
   lastStudiedAt: string | null;
+  studySets: ModuleStudySetRef[];
 }
 
 /** Ответ `GET /modules/summary` */

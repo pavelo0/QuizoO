@@ -62,14 +62,14 @@ export function RenameStudySetDialog({
         {t('studySets.rename')}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="border-(--border-default) bg-(--bg-color) text-(--text-primary) sm:max-w-md">
+        <DialogContent className="border-(--border-default) bg-(--bg-color) text-(--text-primary)">
           <DialogHeader>
             <DialogTitle className="font-(family-name:--font-syne) text-base">
               {t('studySets.renameTitle')}
             </DialogTitle>
           </DialogHeader>
           <form
-            className="grid gap-3"
+            className="grid gap-5"
             onSubmit={(event) => {
               event.preventDefault();
               void submit();
@@ -91,10 +91,11 @@ export function RenameStudySetDialog({
                 }
               />
             </div>
-            <DialogFooter>
+            <DialogFooter className="gap-3">
               <Button
                 type="button"
-                variant="outline"
+                variant="outlineSoft"
+                size="outlineCompact"
                 disabled={pending}
                 onClick={() => setOpen(false)}
               >
@@ -102,6 +103,8 @@ export function RenameStudySetDialog({
               </Button>
               <Button
                 type="submit"
+                variant="cta"
+                size="cta"
                 disabled={pending || nextTitle.trim().length === 0}
               >
                 {pending ? t('common.saving') : t('common.save')}

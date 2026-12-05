@@ -1,3 +1,4 @@
+import { BackLink } from '@/shared/ui/back-link';
 import { Button } from '@/shared/ui/button';
 import { Link } from 'react-router-dom';
 import { useQuizStudy } from '../model/useQuizStudy';
@@ -57,14 +58,9 @@ export function QuizPlayer() {
         <p className="text-(--text-secondary)">
           {t('assignments.deadlinePassed')}
         </p>
-        <Button
-          asChild
-          className="mt-6 rounded-xl"
-          variant="outline"
-          size="outlineCompact"
-        >
-          <Link to="/app">{t('common.backToDashboard')}</Link>
-        </Button>
+        <BackLink to="/app" className="mt-6">
+          {t('common.backToDashboard')}
+        </BackLink>
       </div>
     );
   }
@@ -77,14 +73,9 @@ export function QuizPlayer() {
             ? t('edit.common.wrongTypeQuiz')
             : t('edit.common.moduleNotFound')}
         </p>
-        <Button
-          asChild
-          className="mt-6 rounded-xl"
-          variant="outline"
-          size="outlineCompact"
-        >
-          <Link to="/app">{t('common.backToDashboard')}</Link>
-        </Button>
+        <BackLink to="/app" className="mt-6">
+          {t('common.backToDashboard')}
+        </BackLink>
       </div>
     );
   }
@@ -95,26 +86,18 @@ export function QuizPlayer() {
         <p className="text-(--text-secondary)">
           {t('quizStudy.noQuestionsToStart')}
         </p>
-        <div className="mt-6 flex items-center justify-center gap-3">
-          <Button
-            asChild
-            variant="outline"
-            size="outlineCompact"
-            className="rounded-xl"
-          >
-            <Link
-              to={
-                assignmentId
-                  ? '/app'
-                  : `/app/modules/${encodeURIComponent(moduleId)}/quiz-edit`
-              }
-            >
-              {assignmentId
-                ? t('common.backToDashboard')
-                : t('common.backToModule')}
-            </Link>
-          </Button>
-        </div>
+        <BackLink
+          to={
+            assignmentId
+              ? '/app'
+              : `/app/modules/${encodeURIComponent(moduleId)}/quiz-edit`
+          }
+          className="mt-6"
+        >
+          {assignmentId
+            ? t('common.backToDashboard')
+            : t('common.backToModule')}
+        </BackLink>
       </div>
     );
   }

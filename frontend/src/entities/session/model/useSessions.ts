@@ -11,7 +11,8 @@ import type {
 } from '@/entities/module';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-const ACTIVITY_PAGE_SIZE = 40;
+const ACTIVITY_PAGE_SIZE = 50;
+const MAX_ACTIVITY_PAGES = 12;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type SessionsRange = '7d' | '30d' | 'all';
@@ -59,7 +60,7 @@ export function useSessions() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedModuleId, setSelectedModuleId] = useState<string>('all');
-  const [selectedRange, setSelectedRange] = useState<SessionsRange>('30d');
+  const [selectedRange, setSelectedRange] = useState<SessionsRange>('all');
   const [sessions, setSessions] = useState<ModuleSessionActivity[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(false);
@@ -73,17 +74,32 @@ export function useSessions() {
     setLoading(true);
     setError(null);
     try {
-      const [activity, stats, moduleList] = await Promise.all([
+      const [firstPage, stats, moduleList] = await Promise.all([
         fetchRecentModuleActivity({ take: ACTIVITY_PAGE_SIZE }),
         fetchModulesDashboardSummary(),
         fetchModuleList(),
       ]);
-      const activityItems = Array.isArray(activity?.items)
-        ? activity.items
+      const activityItems = Array.isArray(firstPage?.items)
+        ? [...firstPage.items]
         : [];
-      const activityNextCursor =
-        typeof activity?.nextCursor === 'string' ? activity.nextCursor : null;
-      setSessions(activityItems);
+      let activityNextCursor =
+        typeof firstPage?.nextCursor === 'string' ? firstPage.nextCursor : null;
+      let page = 1;
+      while (activityNextCursor && page < MAX_ACTIVITY_PAGES) {
+        const nextPage = await fetchRecentModuleActivity({
+          take: ACTIVITY_PAGE_SIZE,
+          cursor: activityNextCursor,
+        });
+        const nextItems = Array.isArray(nextPage?.items) ? nextPage.items : [];
+        activityItems.push(...nextItems);
+        activityNextCursor =
+          typeof nextPage?.nextCursor === 'string' ? nextPage.nextCursor : null;
+        page += 1;
+      }
+      const unique = new Map(
+        activityItems.map((session) => [session.id, session]),
+      );
+      setSessions(Array.from(unique.values()));
       setNextCursor(activityNextCursor);
       setHasMore(Boolean(activityNextCursor));
       setSummary(stats);
@@ -172,6 +188,17 @@ export function useSessions() {
   ]);
 
   const streakDays = useMemo(() => computeStreak(sessions), [sessions]);
+
+  const flashcardAttempts = useMemo(
+    () =>
+      filteredSessions.filter((row) => row.kind === 'FLASHCARD_SESSION').length,
+    [filteredSessions],
+  );
+
+  const quizAttempts = useMemo(
+    () => filteredSessions.filter((row) => row.kind === 'QUIZ_SESSION').length,
+    [filteredSessions],
+  );
 
   const quizSeries = useMemo(() => {
     const grouped = new Map<
@@ -301,6 +328,8 @@ export function useSessions() {
       cardsStudied,
       averageQuizScore,
       streakDays,
+      flashcardAttempts,
+      quizAttempts,
     },
     quizSeries,
     modulePerformance,

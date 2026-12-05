@@ -1,4 +1,4 @@
-import { Brand, Button } from '@/shared/ui';
+import { Brand, Button, ThemeLocaleControls } from '@/shared/ui';
 import { useI18n } from '@/shared/i18n/useI18n';
 import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -33,8 +33,9 @@ const Header = () => {
               openLabel={t('public.openMenu')}
               closeLabel={t('public.closeMenu')}
             />
+            <ThemeLocaleControls className="hidden sm:flex" />
             <Button
-              className="hidden sm:inline-flex"
+              className="hidden transition-colors hover:bg-(--blue-tint) sm:inline-flex"
               variant="outlineSoft"
               size="outlineCompact"
               asChild

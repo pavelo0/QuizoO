@@ -9,6 +9,7 @@ export type QuizAssignmentSummary = {
   createdAt: string;
   attemptCount: number;
   closed: boolean;
+  closedReason?: AssignmentClosedReason;
 };
 
 export type QuizAssignmentAttempt = {
@@ -28,12 +29,41 @@ export type QuizAssignmentDetail = QuizAssignmentSummary & {
   attempts: QuizAssignmentAttempt[];
 };
 
+export type AssignmentClosedReason = 'deadline' | 'revoked' | null;
+
+export type QuizModuleKind = 'QUIZ' | 'FLASHCARD';
+
 export type QuizAssignmentJoin = {
   id: QuizAssignmentId;
   code: string;
   moduleId: string;
   moduleTitle: string;
+  moduleType: QuizModuleKind;
+  ownerName: string;
   deadline: string;
   questionCount: number;
+  itemCount: number;
   closed: boolean;
+  closedReason: AssignmentClosedReason;
+  saved: boolean;
+};
+
+export type ModuleAccessState = {
+  supported: boolean;
+  assignment: QuizAssignmentSummary | null;
+};
+
+export type SavedQuizAssignment = {
+  id: QuizAssignmentId;
+  code: string;
+  moduleId: string;
+  moduleTitle: string;
+  moduleType: QuizModuleKind;
+  ownerName: string;
+  deadline: string;
+  questionCount: number;
+  itemCount: number;
+  closed: boolean;
+  closedReason: AssignmentClosedReason;
+  savedAt: string;
 };

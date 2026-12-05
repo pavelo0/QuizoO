@@ -33,5 +33,11 @@ describe('apiErrorMessage', () => {
     expect(apiErrorText(axiosError('Module not found'), tStub)).toBe(
       'Module not found',
     );
+    expect(apiErrorText(axiosError('Module access is off'), tStub)).toBe(
+      'errors.moduleAccessOff',
+    );
+    expect(
+      apiErrorText(axiosError('This module already has a live code'), tStub),
+    ).toBe('errors.liveCodeExists');
   });
 });

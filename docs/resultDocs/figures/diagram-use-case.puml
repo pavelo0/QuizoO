@@ -1,0 +1,114 @@
+@startuml
+skinparam dpi 200
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam linetype polyline
+skinparam roundcorner 0
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 12
+skinparam nodesep 16
+skinparam ranksep 10
+
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+  FontName Helvetica
+  FontSize 12
+  BorderThickness 1
+}
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+  FontName Helvetica
+  FontSize 15
+}
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+  FontName Helvetica
+  FontSize 16
+  FontStyle bold
+  BorderThickness 1.5
+}
+skinparam arrow {
+  Color #000000
+  FontColor #000000
+  FontName Helvetica
+  FontSize 12
+  Thickness 1
+}
+
+actor "Гость" as guest
+actor "Пользователь" as user
+actor "Администратор" as admin
+user <|-- admin
+
+rectangle "QuizoO" {
+  usecase "F1\nРегистрация" as F1
+  usecase "F3\nПодтверждение\nпочты" as F3
+  usecase "F2\nВход в систему" as F2
+  usecase "F5\nВход через Google" as F5
+  usecase "F4\nВосстановление\nпароля" as F4
+  usecase "F6\nВедение карточек" as F6
+  usecase "F7\nВедение квиза" as F7
+  usecase "F8\nТренировка\nкарточек" as F8
+  usecase "F9\nПрохождение квиза" as F9
+  usecase "F12\nПрохождение\nпо коду" as F12
+  usecase "F10\nТематические\nнаборы" as F10
+  usecase "F11\nНазначение квиза" as F11
+  usecase "F13\nСтатистика" as F13
+  usecase "F14\nПрофиль, язык\nи тема" as F14
+  usecase "F15\nОбзор системы" as F15
+  usecase "F16\nПользователи" as F16
+  usecase "F17\nБлокировка" as F17
+  usecase "F18\nМодули\nпользователей" as F18
+  usecase "F19\nУдаление модуля" as F19
+
+  F1 -[hidden]down- F3
+  F3 -[hidden]down- F2
+  F2 -[hidden]down- F5
+  F5 -[hidden]down- F4
+  F4 -[hidden]down- F6
+  F6 -[hidden]down- F7
+  F7 -[hidden]down- F8
+  F8 -[hidden]down- F9
+  F9 -[hidden]down- F12
+  F12 -[hidden]down- F10
+  F10 -[hidden]down- F11
+  F11 -[hidden]down- F13
+  F13 -[hidden]down- F14
+  F14 -[hidden]down- F15
+  F15 -[hidden]down- F16
+  F16 -[hidden]down- F17
+  F17 -[hidden]down- F18
+  F18 -[hidden]down- F19
+
+  F1 -[dashed,norank]-> F3 : <<include>>
+  F5 -[dashed,norank]-> F2 : <<extend>>
+  F12 -[dashed,norank]-> F9 : <<include>>
+  F17 -[dashed,norank]-> F16 : <<extend>>
+  F19 -[dashed,norank]-> F18 : <<extend>>
+}
+
+guest -- F1
+guest -- F2
+guest -- F4
+
+user -- F6
+user -- F7
+user -- F8
+user -- F9
+user -- F10
+user -- F11
+user -- F12
+user -- F13
+user -- F14
+
+admin -- F15
+admin -- F16
+admin -- F18
+
+@enduml

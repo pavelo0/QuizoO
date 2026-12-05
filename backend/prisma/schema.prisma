@@ -44,8 +44,9 @@ model User {
   flashcardSessions FlashcardSession[]
   quizSessions      QuizSession[]
   studySets         StudySet[]
-  quizAssignments   QuizAssignment[]
-  xpEvents          XpEvent[]
+  quizAssignments     QuizAssignment[]
+  quizAssignmentSaves QuizAssignmentSave[]
+  xpEvents            XpEvent[]
 
   @@unique([oauthProvider, oauthId])
   @@map("users")
@@ -221,20 +222,36 @@ model QuizSession {
 }
 
 model QuizAssignment {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   userId    String
   moduleId  String
-  code      String   @unique
+  code      String    @unique
   deadline  DateTime
-  createdAt DateTime @default(now())
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
 
-  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  module   Module        @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  user     User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  module   Module               @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   sessions QuizSession[]
+  saves    QuizAssignmentSave[]
 
   @@index([userId])
   @@index([moduleId])
   @@map("quiz_assignments")
+}
+
+model QuizAssignmentSave {
+  id           String   @id @default(cuid())
+  userId       String
+  assignmentId String
+  createdAt    DateTime @default(now())
+
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assignment QuizAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, assignmentId])
+  @@index([userId])
+  @@map("quiz_assignment_saves")
 }
 
 model XpEvent {

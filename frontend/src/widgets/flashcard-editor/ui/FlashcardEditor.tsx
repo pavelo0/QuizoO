@@ -1096,7 +1096,7 @@ export function FlashcardEditor() {
         />
 
         <Dialog open={importHelpOpen} onOpenChange={setImportHelpOpen}>
-          <DialogContent className="w-[min(52rem,calc(100%-2rem))] max-w-4xl">
+          <DialogContent className="w-[min(52rem,calc(100%-2rem))] max-w-4xl sm:max-w-4xl">
             <DialogHeader>
               <DialogTitle>{t('editFlash.importFormatHelpTitle')}</DialogTitle>
               <DialogDescription>

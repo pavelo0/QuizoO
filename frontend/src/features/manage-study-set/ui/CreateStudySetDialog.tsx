@@ -68,7 +68,7 @@ export function CreateStudySetDialog({ onCreated }: CreateStudySetDialogProps) {
           else setOpen(true);
         }}
       >
-        <DialogContent className="border-(--border-default) bg-(--bg-color) text-(--text-primary) sm:max-w-md">
+        <DialogContent className="border-(--border-default) bg-(--bg-color) text-(--text-primary)">
           <DialogHeader>
             <DialogTitle className="font-(family-name:--font-syne) text-base">
               {t('studySets.createTitle')}
@@ -78,7 +78,7 @@ export function CreateStudySetDialog({ onCreated }: CreateStudySetDialogProps) {
             </DialogDescription>
           </DialogHeader>
           <form
-            className="grid gap-3"
+            className="grid gap-5"
             onSubmit={(event) => {
               event.preventDefault();
               void submit();
@@ -101,10 +101,11 @@ export function CreateStudySetDialog({ onCreated }: CreateStudySetDialogProps) {
                 }
               />
             </div>
-            <DialogFooter>
+            <DialogFooter className="gap-3">
               <Button
                 type="button"
-                variant="outline"
+                variant="outlineSoft"
+                size="outlineCompact"
                 disabled={pending}
                 onClick={close}
               >
@@ -112,6 +113,8 @@ export function CreateStudySetDialog({ onCreated }: CreateStudySetDialogProps) {
               </Button>
               <Button
                 type="submit"
+                variant="cta"
+                size="cta"
                 disabled={pending || title.trim().length === 0}
               >
                 {pending ? t('common.saving') : t('studySets.create')}

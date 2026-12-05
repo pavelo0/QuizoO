@@ -23,6 +23,8 @@ export function StudySetListSection({
       <PageHead
         id="study-sets-heading"
         title={t('studySets.title')}
+        hint={t('studySets.headingHint')}
+        hintLabel={t('studySets.headingHintLabel')}
         subtitle={t('studySets.subtitle')}
         action={<CreateStudySetDialog onCreated={onCreated} />}
         className="mb-6"

@@ -10,7 +10,7 @@ const LandingPage = () => {
     <>
       <section aria-labelledby="hero-title" className="w-full bg-(--bg-color)">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-14 md:py-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-          <div>
+          <div className="landing-rise">
             <p className="mb-3 text-xs font-extrabold tracking-[0.12em] text-(--primary-accent) uppercase">
               {t('landing.howTitle')}
             </p>
@@ -39,7 +39,7 @@ const LandingPage = () => {
             </div>
           </div>
 
-          <div className="relative">
+          <div className="landing-rise landing-d1 relative">
             <div className="relative min-h-[420px] rounded-[28px] border border-(--border-default) bg-(--blue-tint) p-8 pb-24 sm:p-12">
               <div className="rounded-[18px] border border-(--border-default) bg-(--surface-color) p-7 shadow-[0_12px_30px_color-mix(in_srgb,var(--primary-accent)_10%,transparent)]">
                 <p className="text-xs font-extrabold tracking-[0.1em] text-(--primary-accent) uppercase">
@@ -60,7 +60,7 @@ const LandingPage = () => {
                   </div>
                 </div>
               </div>
-              <p className="absolute right-6 bottom-8 inline-flex flex-col rounded-[14px] border border-(--border-default) bg-(--yellow-tint) px-5 py-3 text-xs font-semibold text-(--text-primary)">
+              <p className="absolute right-6 bottom-8 inline-flex rounded-[14px] border border-(--border-default) bg-(--accent-yellow) px-5 py-3 text-xs font-semibold text-[#20243c]">
                 {t('landing.previewResult')}
               </p>
             </div>
@@ -72,7 +72,7 @@ const LandingPage = () => {
       <section className="mx-auto grid max-w-6xl gap-6 px-5 py-8 md:grid-cols-2">
         <article
           id="cards"
-          className="rounded-[20px] border border-(--border-default) bg-(--surface-color) p-8"
+          className="landing-card landing-rise landing-d2 rounded-[20px] border border-(--border-default) bg-(--surface-color) p-8"
         >
           <Badge variant="flashcard">{t('modules.filterCards')}</Badge>
           <h2 className="mt-5 text-[1.75rem] font-bold tracking-[-0.03em]">
@@ -84,7 +84,7 @@ const LandingPage = () => {
         </article>
         <article
           id="quizzes"
-          className="rounded-[20px] border border-(--border-default) bg-(--surface-color) p-8"
+          className="landing-card landing-rise landing-d3 rounded-[20px] border border-(--border-default) bg-(--surface-color) p-8"
         >
           <Badge variant="quiz">{t('modules.filterQuizzes')}</Badge>
           <h2 className="mt-5 text-[1.75rem] font-bold tracking-[-0.03em]">
@@ -114,7 +114,7 @@ const LandingPage = () => {
           ].map(([n, title, body]) => (
             <li
               key={n}
-              className="border-t-2 border-(--border-default) px-2 pt-6"
+              className="landing-card border-t-2 border-(--border-default) px-2 pt-6"
             >
               <p className="font-(family-name:--font-syne) text-sm font-extrabold text-(--primary-accent)">
                 {n}
@@ -128,22 +128,118 @@ const LandingPage = () => {
         </ol>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 pb-8">
-        <div className="rounded-[20px] border border-(--border-default) bg-(--surface-color) p-6">
-          <p className="text-sm font-semibold text-(--text-secondary)">
-            {t('landing.previewCaption')}
+      <section
+        id="quiz-tools"
+        aria-labelledby="quiz-tools-title"
+        className="mx-auto max-w-6xl px-5 py-16"
+      >
+        <div className="landing-rise max-w-2xl">
+          <p className="text-xs font-extrabold tracking-[0.12em] text-(--primary-accent) uppercase">
+            {t('landing.quizEyebrow')}
           </p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl bg-(--blue-tint) p-4 text-sm font-semibold">
-              {t('landing.featureFlashTitle')}
-            </div>
-            <div className="rounded-xl bg-(--purple-tint) p-4 text-sm font-semibold">
-              {t('landing.featureQuizTitle')}
-            </div>
-            <div className="rounded-xl bg-(--yellow-tint) p-4 text-sm font-semibold">
-              {t('landing.previewResult')}
-            </div>
-          </div>
+          <h2
+            id="quiz-tools-title"
+            className="mt-3 font-(family-name:--font-syne) text-3xl font-extrabold tracking-[-0.03em]"
+          >
+            {t('landing.quizTitle')}
+          </h2>
+          <p className="mt-3 text-base leading-relaxed text-(--text-secondary)">
+            {t('landing.quizLead')}
+          </p>
+        </div>
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
+          {(
+            [
+              ['landing.capTypesTitle', 'landing.capTypesBody', 'landing-d1'],
+              ['landing.capPointsTitle', 'landing.capPointsBody', 'landing-d2'],
+              ['landing.capReviewTitle', 'landing.capReviewBody', 'landing-d3'],
+            ] as const
+          ).map(([titleKey, bodyKey, delay]) => (
+            <article
+              key={titleKey}
+              className={`landing-card landing-rise ${delay} rounded-[20px] border border-(--border-default) bg-(--surface-color) p-6`}
+            >
+              <h3 className="text-lg font-bold tracking-[-0.02em]">
+                {t(titleKey)}
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-(--text-secondary)">
+                {t(bodyKey)}
+              </p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section
+        id="after-session"
+        aria-labelledby="after-session-title"
+        className="mx-auto max-w-6xl px-5 py-16"
+      >
+        <div className="landing-rise max-w-2xl">
+          <p className="text-xs font-extrabold tracking-[0.12em] text-(--primary-accent) uppercase">
+            {t('landing.afterEyebrow')}
+          </p>
+          <h2
+            id="after-session-title"
+            className="mt-3 font-(family-name:--font-syne) text-3xl font-extrabold tracking-[-0.03em]"
+          >
+            {t('landing.afterTitle')}
+          </h2>
+          <p className="mt-3 text-base leading-relaxed text-(--text-secondary)">
+            {t('landing.afterLead')}
+          </p>
+        </div>
+        <div className="mt-10 grid items-stretch gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+          <article className="landing-card landing-rise landing-d2 rounded-[20px] border border-(--border-default) bg-(--surface-color) p-8">
+            <h3 className="text-[1.75rem] font-bold tracking-[-0.03em]">
+              {t('landing.afterCodeTitle')}
+            </h3>
+            <p className="mt-3 text-base leading-relaxed text-(--text-secondary)">
+              {t('landing.afterCodeBody')}
+            </p>
+            <ol className="mt-6 grid list-none gap-4">
+              {(
+                [
+                  'landing.afterCodeStep1',
+                  'landing.afterCodeStep2',
+                  'landing.afterCodeStep3',
+                ] as const
+              ).map((key, index) => (
+                <li key={key} className="flex gap-4">
+                  <span className="font-(family-name:--font-syne) text-sm font-extrabold text-(--primary-accent)">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <p className="text-sm leading-relaxed text-(--text-secondary)">
+                    {t(key)}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </article>
+          <article className="landing-card landing-rise landing-d3 rounded-[20px] border border-(--border-default) bg-(--surface-color) p-8">
+            <h3 className="text-[1.75rem] font-bold tracking-[-0.03em]">
+              {t('landing.afterXpTitle')}
+            </h3>
+            <p className="mt-3 text-base leading-relaxed text-(--text-secondary)">
+              {t('landing.afterXpBody')}
+            </p>
+            <ul className="mt-6 flex flex-wrap gap-2">
+              {(
+                [
+                  'progress.achievements.first-quiz.title',
+                  'progress.achievements.perfect-quiz.title',
+                  'progress.achievements.first-retry.title',
+                  'progress.achievements.first-assignment.title',
+                ] as const
+              ).map((key) => (
+                <li key={key}>
+                  <span className="inline-flex rounded-full border border-(--border-default) bg-(--bg-color) px-3 py-1.5 text-xs font-semibold text-(--text-primary)">
+                    {t(key)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </article>
         </div>
       </section>
 

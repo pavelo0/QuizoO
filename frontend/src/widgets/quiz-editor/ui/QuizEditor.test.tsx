@@ -36,6 +36,19 @@ vi.mock('react-router-dom', async () => {
   };
 });
 
+vi.mock('@/entities/quiz-assignment', async () => {
+  const actual = await vi.importActual<
+    typeof import('@/entities/quiz-assignment')
+  >('@/entities/quiz-assignment');
+  return {
+    ...actual,
+    fetchModuleAccess: vi.fn().mockResolvedValue({
+      supported: true,
+      assignment: null,
+    }),
+  };
+});
+
 vi.mock('@/entities/module', async () => {
   const actual =
     await vi.importActual<typeof import('@/entities/module')>(

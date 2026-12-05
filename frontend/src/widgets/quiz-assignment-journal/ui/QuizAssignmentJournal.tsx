@@ -6,6 +6,7 @@ import {
 import { useI18n } from '@/shared/i18n/useI18n';
 import { apiErrorMessage, apiErrorText } from '@/shared/lib/apiErrorMessage';
 import { formatScorePoints } from '@/shared/lib/formatScorePoints';
+import { BackLink } from '@/shared/ui/back-link';
 import { Button } from '@/shared/ui/button';
 import {
   AlertDialog,
@@ -16,6 +17,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/shared/ui/alert-dialog';
+import { Copy, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { Link, useNavigate } from 'react-router-dom';
@@ -91,9 +93,9 @@ export function QuizAssignmentJournal({
         <p className="text-(--text-secondary)">
           {error ?? t('assignments.notFound')}
         </p>
-        <Button asChild className="mt-6 rounded-xl" variant="outline">
-          <Link to="/app">{t('common.backToDashboard')}</Link>
-        </Button>
+        <BackLink to="/app" className="mt-6">
+          {t('common.backToDashboard')}
+        </BackLink>
       </div>
     );
   }
@@ -102,42 +104,48 @@ export function QuizAssignmentJournal({
 
   return (
     <section className="grid gap-6" aria-labelledby="assignment-journal-title">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
+      <header className="relative">
+        <div className="min-w-0">
           <p className="text-sm text-(--text-secondary)">
             {t('assignments.journalLabel')}
           </p>
           <h1
             id="assignment-journal-title"
-            className="font-(family-name:--font-syne) text-[1.75rem] font-extrabold tracking-[-0.03em]"
+            className="pr-20 font-(family-name:--font-syne) text-[1.75rem] font-extrabold tracking-[-0.03em]"
           >
             {assignment.moduleTitle}
           </h1>
-          <p className="mt-2 font-(family-name:--font-syne) text-3xl tracking-[0.2em]">
-            {assignment.code}
-          </p>
+          <div className="mt-2 flex items-center gap-2">
+            <p className="font-(family-name:--font-syne) text-3xl tracking-[0.2em]">
+              {assignment.code}
+            </p>
+            <Button
+              type="button"
+              variant="outlineSoft"
+              size="outlineCompact"
+              className="size-11 shrink-0 px-0"
+              aria-label={t('assignments.copyCode')}
+              onClick={() => void copyCode()}
+            >
+              <Copy className="size-4" strokeWidth={2} aria-hidden />
+            </Button>
+          </div>
           <p className="mt-2 text-sm text-(--text-secondary)">
             {assignment.closed
               ? t('assignments.closed')
               : t('assignments.deadlineUntil', { deadline })}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => void copyCode()}
-          >
-            {t('assignments.copyCode')}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setDeleteOpen(true)}
-          >
-            {t('common.delete')}
-          </Button>
-        </div>
+        <Button
+          type="button"
+          variant="destructive"
+          size="outlineCompact"
+          className="absolute top-5 right-4 size-11 px-0"
+          aria-label={t('common.delete')}
+          onClick={() => setDeleteOpen(true)}
+        >
+          <Trash2 className="size-4" strokeWidth={2} aria-hidden />
+        </Button>
       </header>
 
       {assignment.attempts.length === 0 ? (

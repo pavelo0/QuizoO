@@ -1,10 +1,23 @@
 import { LoginForm } from '@/features/auth-login';
 import { resetAuthState } from '@/features/auth-session/model/authTestState';
+import { useI18n } from '@/shared/i18n/useI18n';
 import { apiPost } from '@/shared/test/apiMock';
 import { renderWithProviders } from '@/shared/test/render';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+function LocaleSwitch() {
+  const { locale, setLocale } = useI18n();
+  return (
+    <button
+      type="button"
+      onClick={() => setLocale(locale === 'en' ? 'ru' : 'en')}
+    >
+      Switch language
+    </button>
+  );
+}
 
 vi.mock('@/features/auth-session', async () => {
   const actual = await vi.importActual<
@@ -61,5 +74,32 @@ describe('LoginForm', () => {
       password: 'Password1!',
       rememberMe: false,
     });
+  });
+
+  it('не сбрасывает введённые поля при смене языка', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <>
+        <LocaleSwitch />
+        <LoginForm />
+      </>,
+    );
+
+    const form = document.querySelector('form');
+    const email = screen.getByLabelText('Email');
+    const password = screen.getByLabelText('Password');
+    await user.type(email, 'ann@quizoo.test');
+    await user.type(password, 'Password1!');
+
+    await user.click(screen.getByRole('button', { name: 'Switch language' }));
+
+    expect(document.querySelector('form')).toBe(form);
+    expect(screen.getByLabelText('Email')).toHaveValue('ann@quizoo.test');
+    expect(screen.getByLabelText('Пароль')).toHaveValue('Password1!');
+    expect(screen.getByLabelText('Пароль')).toHaveAttribute(
+      'placeholder',
+      'Введите пароль',
+    );
+    expect(screen.getByRole('button', { name: 'Войти' })).toBeInTheDocument();
   });
 });

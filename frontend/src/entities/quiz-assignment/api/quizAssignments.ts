@@ -1,8 +1,10 @@
 import { apiClient } from '@/shared/api/client';
 import type {
+  ModuleAccessState,
   QuizAssignmentDetail,
   QuizAssignmentJoin,
   QuizAssignmentSummary,
+  SavedQuizAssignment,
 } from '../model/types';
 
 export async function fetchQuizAssignmentList() {

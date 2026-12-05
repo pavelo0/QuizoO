@@ -5,6 +5,7 @@ export type {
   ModuleDetail,
   ModuleId,
   ModuleListItem,
+  ModuleStudySetRef,
   ModuleMatchingPair,
   ModuleOrderingItem,
   ModuleFillBlank,
@@ -27,7 +28,14 @@ export type {
   QuizUserAnswer,
 } from './model';
 
+export type {
+  ModuleListPage,
+  ModuleListPageQuery,
+  ModulePageSize,
+} from './api/modules';
+
 export {
+  MODULE_PAGE_SIZES,
   createCard,
   createFlashcardSession,
   createModule,
@@ -39,6 +47,7 @@ export {
   deleteQuestionImage,
   fetchModuleById,
   fetchModuleList,
+  fetchModulePage,
   fetchModulesDashboardSummary,
   fetchQuizQuestionsPage,
   fetchQuizSession,
