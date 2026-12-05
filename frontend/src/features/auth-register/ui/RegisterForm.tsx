@@ -1,5 +1,13 @@
 import { getHomeRouteByRole, useAuthContext } from '@/features/auth-session';
 import { Button, Input } from '@/shared/ui';
+import {
+  AuthFieldError,
+  AuthHeading,
+  AuthOrDivider,
+  AuthPasswordToggle,
+  authFieldClass,
+  authLabelClass,
+} from '@/shared/ui/auth-form';
 import { Checkbox } from '@/shared/ui/checkbox';
 import { GoogleIcon } from '@/shared/ui/icons/GoogleIcon';
 import { Label } from '@/shared/ui/label';
@@ -14,26 +22,21 @@ import {
   type RegisterFormValues,
 } from '@/features/auth-session';
 import type { ApiPublicUser } from '@/entities/user';
-import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Link, useNavigate } from 'react-router-dom';
-
-const fieldClass = cn(
-  'h-12 min-h-12 rounded-2xl border border-(--border-default) bg-(--input-bg) px-4 py-0 text-sm text-(--text-primary)',
-  'shadow-none placeholder:text-(--text-secondary)',
-  'focus-visible:border-(--primary-accent) focus-visible:ring-2 focus-visible:ring-(--primary-accent)/25',
-  'dark:border-white/10 md:text-sm',
-);
 
 export function RegisterForm() {
   const [step, setStep] = useState<'credentials' | 'verification'>(
     'credentials',
   );
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [passwordConfirm, setPasswordConfirm] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
   const [verificationCode, setVerificationCode] = useState('');
-  const [registerEmail, setRegisterEmail] = useState('');
   const [fieldErrors, setFieldErrors] = useState<
     Partial<Record<keyof RegisterFormValues, string>>
   >({});
@@ -41,20 +44,22 @@ export function RegisterForm() {
   const [pending, setPending] = useState(false);
 
   const { refresh } = useAuthContext();
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const navigate = useNavigate();
+  const passwordToggleLabel = showPassword
+    ? t('auth.hidePassword')
+    : t('auth.showPassword');
 
   const handleCredentialsSubmit = async (
     e: React.FormEvent<HTMLFormElement>,
   ) => {
     e.preventDefault();
 
-    const formData = new FormData(e.target as HTMLFormElement);
     const validatedData = registerSchema.safeParse({
-      name: formData.get('name'),
-      email: formData.get('email'),
-      password: formData.get('password'),
-      passwordConfirm: formData.get('passwordConfirm'),
+      name,
+      email,
+      password,
+      passwordConfirm,
       remember,
     });
     if (!validatedData.success) {
@@ -73,12 +78,8 @@ export function RegisterForm() {
         username: validatedData.data.name.trim(),
       });
 
-      setRegisterEmail(validatedData.data.email);
-      toast.success(
-        locale === 'ru'
-          ? 'Аккаунт создан. Код подтверждения отправлен на вашу почту.'
-          : 'Account created. A verification code was sent to your email.',
-      );
+      setEmail(validatedData.data.email);
+      toast.success(t('auth.accountCreated'));
       setStep('verification');
       setVerificationCode('');
       setCodeError(null);
@@ -95,11 +96,7 @@ export function RegisterForm() {
     e.preventDefault();
     const code = verificationCode.trim();
     if (!code) {
-      setCodeError(
-        locale === 'ru'
-          ? 'Введите код подтверждения'
-          : 'Enter the verification code',
-      );
+      setCodeError(t('auth.enterVerificationCode'));
       return;
     }
     setCodeError(null);
@@ -108,17 +105,13 @@ export function RegisterForm() {
       const { data: verifiedUser } = await apiClient.post<ApiPublicUser>(
         '/auth/verify-email',
         {
-          email: registerEmail,
+          email,
           code,
           rememberMe: remember,
         },
       );
       await refresh();
-      toast.success(
-        locale === 'ru'
-          ? 'Email подтвержден. Вы вошли в систему.'
-          : 'Email verified. You are signed in.',
-      );
+      toast.success(t('auth.emailVerified'));
       navigate(getHomeRouteByRole(verifiedUser.role), { replace: true });
     } catch (err) {
       toast.error(apiErrorMessage(err));
@@ -128,12 +121,12 @@ export function RegisterForm() {
   };
 
   const handleResendCode = async () => {
-    if (pending || !registerEmail) return;
+    if (pending || !email) return;
     setPending(true);
     try {
       const { data } = await apiClient.post<{ message: string }>(
         '/auth/resend-verification',
-        { email: registerEmail },
+        { email },
       );
       toast.success(data.message);
     } catch (err) {
@@ -150,28 +143,22 @@ export function RegisterForm() {
   };
 
   return (
-    <div className="flex w-full min-w-0 flex-col pb-2">
-      <div className="mx-auto flex justify-center w-full max-w-[420px] flex-col gap-4 px-0 py-6 pb-1 min-[480px]:gap-5">
-        {step === 'verification' ? (
+    <div className="w-full min-w-0">
+      {step === 'verification' ? (
+        <>
+          <AuthHeading
+            title={t('auth.verifyEmailTitle')}
+            subtitle={t('auth.verifyEmailBody')}
+          />
           <form
-            className="flex flex-col gap-4 min-[480px]:gap-5 p-1"
+            className="flex flex-col gap-2.5"
             onSubmit={handleVerificationSubmit}
             noValidate
           >
             <div>
-              <h2 className="mb-1 font-(family-name:--font-dm-sans) text-lg font-semibold text-(--text-primary)">
-                {locale === 'ru' ? 'Подтвердите email' : 'Verify your email'}
-              </h2>
-              <p className="font-(family-name:--font-dm-sans) text-sm text-(--text-secondary)">
-                {locale === 'ru'
-                  ? 'Введите код, который пришел на вашу почту.'
-                  : 'Enter the code sent to your email.'}
-              </p>
-            </div>
-            <div>
               <label
                 htmlFor="register-verification-code"
-                className="mb-2 block font-(family-name:--font-dm-sans) text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-(--text-secondary)"
+                className={cn(authLabelClass, 'mb-1 block')}
               >
                 {t('auth.verificationCode')}
               </label>
@@ -183,21 +170,17 @@ export function RegisterForm() {
                 autoComplete="one-time-code"
                 placeholder="123456"
                 value={verificationCode}
-                onChange={(ev) => {
-                  setVerificationCode(ev.target.value);
+                onChange={(event) => {
+                  setVerificationCode(event.target.value);
                   setCodeError(null);
                 }}
                 aria-invalid={!!codeError}
-                className={cn(fieldClass, codeError && 'border-destructive')}
+                className={cn(
+                  authFieldClass,
+                  codeError && 'border-destructive',
+                )}
               />
-              {codeError ? (
-                <p
-                  className="mt-1.5 font-(family-name:--font-dm-sans) text-xs text-destructive"
-                  role="alert"
-                >
-                  {codeError}
-                </p>
-              ) : null}
+              <AuthFieldError message={codeError ?? undefined} />
             </div>
             <Button
               variant="cta"
@@ -206,13 +189,9 @@ export function RegisterForm() {
               type="submit"
               disabled={pending}
             >
-              {pending
-                ? locale === 'ru'
-                  ? 'Проверка...'
-                  : 'Verifying...'
-                : t('auth.verifyAndContinue')}
+              {pending ? t('auth.verifying') : t('auth.verifyAndContinue')}
             </Button>
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <button
                 type="button"
                 className="font-(family-name:--font-dm-sans) text-sm font-medium text-(--primary-accent) transition-opacity hover:opacity-90 disabled:opacity-50"
@@ -231,45 +210,46 @@ export function RegisterForm() {
               </button>
             </div>
           </form>
-        ) : (
+        </>
+      ) : (
+        <>
+          <AuthHeading
+            title={t('auth.createAccountTitle')}
+            subtitle={t('auth.createAccountSubtitle')}
+          />
           <form
-            className="flex flex-col gap-4 min-[480px]:gap-5 p-1"
+            className="flex flex-col gap-2.5"
             onSubmit={handleCredentialsSubmit}
             noValidate
           >
             <div>
               <label
                 htmlFor="register-name"
-                className="mb-2 block font-(family-name:--font-dm-sans) text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-(--text-secondary)"
+                className={cn(authLabelClass, 'mb-1 block')}
               >
-                {locale === 'ru' ? 'Имя' : 'Name'}
+                {t('auth.name')}
               </label>
               <Input
                 id="register-name"
                 name="name"
                 type="text"
                 autoComplete="name"
-                placeholder={locale === 'ru' ? 'Ваше имя' : 'Pavelo_0'}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder={t('auth.namePlaceholder')}
                 aria-invalid={!!fieldErrors.name}
                 className={cn(
-                  fieldClass,
+                  authFieldClass,
                   fieldErrors.name && 'border-destructive',
                 )}
               />
-              {fieldErrors.name ? (
-                <p
-                  className="mt-1.5 font-(family-name:--font-dm-sans) text-xs text-destructive"
-                  role="alert"
-                >
-                  {fieldErrors.name}
-                </p>
-              ) : null}
+              <AuthFieldError message={fieldErrors.name} />
             </div>
 
             <div>
               <label
                 htmlFor="register-email"
-                className="mb-2 block font-(family-name:--font-dm-sans) text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-(--text-secondary)"
+                className={cn(authLabelClass, 'mb-1 block')}
               >
                 {t('auth.email')}
               </label>
@@ -278,142 +258,87 @@ export function RegisterForm() {
                 name="email"
                 type="email"
                 autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
                 placeholder="you@example.com"
                 aria-invalid={!!fieldErrors.email}
                 className={cn(
-                  fieldClass,
+                  authFieldClass,
                   fieldErrors.email && 'border-destructive',
                 )}
               />
-              {fieldErrors.email ? (
-                <p
-                  className="mt-1.5 font-(family-name:--font-dm-sans) text-xs text-destructive"
-                  role="alert"
-                >
-                  {fieldErrors.email}
-                </p>
-              ) : null}
+              <AuthFieldError message={fieldErrors.email} />
             </div>
 
             <div>
-              <div className="mb-2 flex min-h-5 items-center justify-between gap-3">
-                <label
-                  htmlFor="register-password"
-                  className="font-(family-name:--font-dm-sans) text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-(--text-secondary)"
-                >
-                  {t('auth.password')}
-                </label>
-              </div>
+              <label
+                htmlFor="register-password"
+                className={cn(authLabelClass, 'mb-1 block')}
+              >
+                {t('auth.password')}
+              </label>
               <div className="relative">
                 <Input
                   id="register-password"
                   name="password"
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="new-password"
-                  placeholder={
-                    locale === 'ru' ? 'Новый пароль' : 'New password'
-                  }
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder={t('auth.passwordPlaceholder')}
                   aria-invalid={!!fieldErrors.password}
                   className={cn(
-                    fieldClass,
-                    'pr-12',
+                    authFieldClass,
+                    'pr-11',
                     fieldErrors.password && 'border-destructive',
                   )}
                 />
-                <button
-                  type="button"
-                  className="absolute right-3 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-xl text-(--text-secondary) transition-colors hover:text-(--text-primary)"
-                  aria-label={
-                    showPassword
-                      ? locale === 'ru'
-                        ? 'Скрыть пароль'
-                        : 'Hide password'
-                      : locale === 'ru'
-                        ? 'Показать пароль'
-                        : 'Show password'
-                  }
-                  onClick={() => setShowPassword((v) => !v)}
-                >
-                  {showPassword ? (
-                    <EyeOff className="size-4.5" strokeWidth={1.5} />
-                  ) : (
-                    <Eye className="size-4.5" strokeWidth={1.5} />
-                  )}
-                </button>
+                <AuthPasswordToggle
+                  shown={showPassword}
+                  onToggle={() => setShowPassword((value) => !value)}
+                  label={passwordToggleLabel}
+                />
               </div>
-              {fieldErrors.password ? (
-                <p
-                  className="mt-1.5 font-(family-name:--font-dm-sans) text-xs text-destructive"
-                  role="alert"
-                >
-                  {fieldErrors.password}
-                </p>
-              ) : null}
+              <AuthFieldError message={fieldErrors.password} />
             </div>
 
             <div>
-              <div className="mb-2 flex min-h-5 items-center justify-between gap-3">
-                <label
-                  htmlFor="register-password-confirm"
-                  className="font-(family-name:--font-dm-sans) text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-(--text-secondary)"
-                >
-                  {locale === 'ru' ? 'Подтвердите пароль' : 'Confirm password'}
-                </label>
-              </div>
+              <label
+                htmlFor="register-password-confirm"
+                className={cn(authLabelClass, 'mb-1 block')}
+              >
+                {t('auth.confirmPassword')}
+              </label>
               <div className="relative">
                 <Input
                   id="register-password-confirm"
                   name="passwordConfirm"
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="new-password"
-                  placeholder={
-                    locale === 'ru'
-                      ? 'Подтверждение пароля'
-                      : 'Password confirmation here'
-                  }
+                  value={passwordConfirm}
+                  onChange={(event) => setPasswordConfirm(event.target.value)}
+                  placeholder={t('auth.confirmPasswordPlaceholder')}
                   aria-invalid={!!fieldErrors.passwordConfirm}
                   className={cn(
-                    fieldClass,
-                    'pr-12',
+                    authFieldClass,
+                    'pr-11',
                     fieldErrors.passwordConfirm && 'border-destructive',
                   )}
                 />
-                <button
-                  type="button"
-                  className="absolute right-3 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-xl text-(--text-secondary) transition-colors hover:text-(--text-primary)"
-                  aria-label={
-                    showPassword
-                      ? locale === 'ru'
-                        ? 'Скрыть пароль'
-                        : 'Hide password'
-                      : locale === 'ru'
-                        ? 'Показать пароль'
-                        : 'Show password'
-                  }
-                  onClick={() => setShowPassword((v) => !v)}
-                >
-                  {showPassword ? (
-                    <EyeOff className="size-4.5" strokeWidth={1.5} />
-                  ) : (
-                    <Eye className="size-4.5" strokeWidth={1.5} />
-                  )}
-                </button>
+                <AuthPasswordToggle
+                  shown={showPassword}
+                  onToggle={() => setShowPassword((value) => !value)}
+                  label={passwordToggleLabel}
+                />
               </div>
-              {fieldErrors.passwordConfirm ? (
-                <p
-                  className="mt-1.5 font-(family-name:--font-dm-sans) text-xs text-destructive"
-                  role="alert"
-                >
-                  {fieldErrors.passwordConfirm}
-                </p>
-              ) : null}
+              <AuthFieldError message={fieldErrors.passwordConfirm} />
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <Checkbox
                 id="register-remember"
                 checked={remember}
-                onCheckedChange={(v) => setRemember(v === true)}
+                onCheckedChange={(value) => setRemember(value === true)}
                 className="size-[18px] rounded-md border-(--border-default) data-checked:border-(--primary-accent) data-checked:bg-(--primary-accent)"
               />
               <Label
@@ -431,39 +356,23 @@ export function RegisterForm() {
               type="submit"
               disabled={pending}
             >
-              {pending
-                ? locale === 'ru'
-                  ? 'Подождите...'
-                  : 'Please wait...'
-                : t('auth.signUp')}
+              {pending ? t('auth.pleaseWait') : t('auth.signUp')}
             </Button>
 
-            <div
-              className="flex items-center gap-4"
-              role="separator"
-              aria-orientation="horizontal"
-            >
-              <span className="h-px flex-1 bg-(--border-default)" aria-hidden />
-              <span className="font-(family-name:--font-dm-sans) text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-(--text-secondary)">
-                {locale === 'ru' ? 'или' : 'or'}
-              </span>
-              <span className="h-px flex-1 bg-(--border-default)" aria-hidden />
-            </div>
+            <AuthOrDivider label={t('auth.or')} />
 
-            <div className="grid grid-cols-1 gap-2.5">
-              <Button
-                type="button"
-                variant="outlineSoft"
-                size="outlineCompact"
-                className="w-full gap-2"
-                onClick={() => {
-                  window.location.href = getGoogleAuthStartUrl();
-                }}
-              >
-                <GoogleIcon />
-                Google
-              </Button>
-            </div>
+            <Button
+              type="button"
+              variant="outlineSoft"
+              size="outlineCompact"
+              className="w-full gap-2"
+              onClick={() => {
+                window.location.href = getGoogleAuthStartUrl();
+              }}
+            >
+              <GoogleIcon />
+              {t('auth.continueWithGoogle')}
+            </Button>
 
             <p className="text-center font-(family-name:--font-dm-sans) text-sm text-(--text-secondary)">
               {t('auth.alreadyHaveAccount')}{' '}
@@ -475,12 +384,8 @@ export function RegisterForm() {
               </Link>
             </p>
           </form>
-        )}
-
-        <p className="mx-auto w-full max-w-[420px] pt-3 pb-1 text-center font-(family-name:--font-jetbrains-mono) text-[10px] uppercase leading-relaxed tracking-[0.14em] text-(--text-secondary)/75 min-[480px]:pt-4 min-[480px]:pb-2 min-[480px]:text-[11px]">
-          © {new Date().getFullYear()} QuizoO Educational Labs
-        </p>
-      </div>
+        </>
+      )}
     </div>
   );
 }

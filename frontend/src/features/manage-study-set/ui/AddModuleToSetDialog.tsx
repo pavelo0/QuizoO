@@ -2,6 +2,7 @@ import { fetchModuleList, type ModuleListItem } from '@/entities/module';
 import { addModuleToStudySet, type StudySetDetail } from '@/entities/study-set';
 import { useI18n } from '@/shared/i18n/useI18n';
 import { apiErrorText } from '@/shared/lib/apiErrorMessage';
+import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
 import {
   Dialog,
@@ -12,6 +13,7 @@ import {
   DialogTitle,
 } from '@/shared/ui/dialog';
 import { Label } from '@/shared/ui/label';
+import { nativeSelectClassName } from '@/shared/ui/native-select';
 import { Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'react-hot-toast';
@@ -83,7 +85,7 @@ export function AddModuleToSetDialog({
         {t('studySets.addModule')}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="border-(--border-default) bg-(--bg-color) text-(--text-primary) sm:max-w-md">
+        <DialogContent className="border-(--border-default) bg-(--bg-color) text-(--text-primary)">
           <DialogHeader>
             <DialogTitle className="font-(family-name:--font-syne) text-base">
               {t('studySets.addModuleTitle')}
@@ -106,7 +108,7 @@ export function AddModuleToSetDialog({
             </p>
           ) : (
             <form
-              className="grid gap-3"
+              className="grid gap-5"
               onSubmit={(event) => {
                 event.preventDefault();
                 void submit();
@@ -120,7 +122,10 @@ export function AddModuleToSetDialog({
                   id="add-study-set-module"
                   value={moduleId}
                   onChange={(event) => setModuleId(event.target.value)}
-                  className="h-12 rounded-xl border border-(--border-default) bg-(--surface-color) px-3 text-sm"
+                  className={cn(
+                    nativeSelectClassName,
+                    'w-full outline-none focus-visible:border-(--primary-accent) focus-visible:ring-2 focus-visible:ring-(--primary-accent)/25',
+                  )}
                 >
                   {available.map((module) => (
                     <option key={module.id} value={module.id}>
@@ -129,16 +134,22 @@ export function AddModuleToSetDialog({
                   ))}
                 </select>
               </div>
-              <DialogFooter>
+              <DialogFooter className="gap-3">
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="outlineSoft"
+                  size="outlineCompact"
                   disabled={pending}
                   onClick={() => setOpen(false)}
                 >
                   {t('common.cancel')}
                 </Button>
-                <Button type="submit" disabled={pending || !moduleId}>
+                <Button
+                  type="submit"
+                  variant="cta"
+                  size="cta"
+                  disabled={pending || !moduleId}
+                >
                   {pending ? t('common.saving') : t('studySets.addModule')}
                 </Button>
               </DialogFooter>

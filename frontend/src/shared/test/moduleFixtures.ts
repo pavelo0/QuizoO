@@ -19,6 +19,7 @@ export function moduleListItem(
     cardCount: 0,
     questionCount: 0,
     lastStudiedAt: null,
+    studySets: [],
     ...partial,
   };
 }

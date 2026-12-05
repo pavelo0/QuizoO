@@ -665,7 +665,8 @@ export const QuizQuestionDialog = memo(function QuizQuestionDialog({
       <div className="mt-0 flex flex-col-reverse gap-3 border-t border-(--border-default) p-6 sm:flex-row sm:justify-end sm:gap-3 sm:px-8 sm:py-5">
         <Button
           type="button"
-          variant="outline"
+          variant="outlineSoft"
+          size="outlineCompact"
           onClick={() => onOpenChange(false)}
           className="h-12 rounded-2xl px-6"
           disabled={saving}
@@ -675,6 +676,7 @@ export const QuizQuestionDialog = memo(function QuizQuestionDialog({
         <Button
           type="button"
           variant="cta"
+          size="cta"
           onClick={() => void onSubmit()}
           className="h-12 rounded-2xl px-6"
           disabled={saving}

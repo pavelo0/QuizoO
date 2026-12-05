@@ -3,7 +3,7 @@ import { formatScorePoints } from '@/shared/lib/formatScorePoints';
 import { formatStudyElapsed } from '@/shared/lib/sessionTimerPrefs';
 import { Button } from '@/shared/ui/button';
 import { FocusBar } from '@/shared/ui/focus-bar';
-import { Check, CircleX, RotateCcw } from 'lucide-react';
+import { Check, ChevronLeft, CircleX, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -187,6 +187,11 @@ export function QuizResultView({ study }: { study: QuizStudy }) {
                     : `/app/modules/${encodeURIComponent(moduleId)}/quiz-edit`
                 }
               >
+                <ChevronLeft
+                  className="size-4 shrink-0"
+                  strokeWidth={2}
+                  aria-hidden
+                />
                 {assignmentId
                   ? t('common.backToDashboard')
                   : t('common.backToModule')}

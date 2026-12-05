@@ -5,7 +5,7 @@ import {
 } from '@/features/auth-session/model/authTestState';
 import { ThemeProvider } from '@/shared/ui/theme/ThemeProvider';
 import { renderWithI18n } from '@/shared/test/render';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -25,10 +25,10 @@ vi.mock('@/shared/api/client', () => ({
   apiClient: { post: vi.fn() },
 }));
 
-function renderShell(ui: ReactElement) {
+function renderShell(ui: ReactElement, path = '/') {
   return renderWithI18n(
     <ThemeProvider>
-      <MemoryRouter>{ui}</MemoryRouter>
+      <MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter>
     </ThemeProvider>,
   );
 }
@@ -44,20 +44,27 @@ describe('оболочка', () => {
     const user = userEvent.setup();
     authState.user = publicUser('USER');
     renderShell(<ServiceHeader />);
+    const nav = screen.getByRole('navigation', { name: 'App' });
     expect(
-      screen.getByRole('link', { name: 'My Modules' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: 'Statistics' }),
-    ).toBeInTheDocument();
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => link.textContent?.replace(/\s+/g, ' ').trim()),
+    ).toEqual([
+      'My Modules',
+      'Thematic sets',
+      'Quiz assignments',
+      'Statistics',
+    ]);
     expect(
       screen.queryByRole('link', { name: 'Users' }),
     ).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Language' }));
     expect(
-      screen.getByRole('link', { name: 'Мои модули' }),
-    ).toBeInTheDocument();
+      within(screen.getByRole('navigation', { name: 'Навигация приложения' }))
+        .getAllByRole('link')
+        .map((link) => link.textContent?.replace(/\s+/g, ' ').trim()),
+    ).toEqual(['Мои модули', 'Тематические наборы', 'Занятия', 'Статистика']);
   });
 
   it('показывает админские разделы администратору', () => {
@@ -67,6 +74,48 @@ describe('оболочка', () => {
     expect(
       screen.queryByRole('link', { name: 'Statistics' }),
     ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: 'Thematic sets' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: 'Quiz assignments' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('подсвечивает набор и занятие на своих маршрутах', () => {
+    authState.user = publicUser('USER');
+    const { unmount } = renderShell(<ServiceHeader />, '/app/sets/set-1');
+    expect(screen.getByRole('link', { name: 'Thematic sets' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(
+      screen.getByRole('link', { name: 'My Modules' }),
+    ).not.toHaveAttribute('aria-current');
+    unmount();
+
+    renderShell(
+      <ServiceBurger
+        phase="open"
+        onDismiss={vi.fn()}
+        onExitComplete={vi.fn()}
+      />,
+      '/app/assignments/job-1',
+    );
+    const nav = screen.getByRole('navigation', { name: 'App' });
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => link.textContent?.replace(/\s+/g, ' ').trim()),
+    ).toEqual([
+      'My Modules',
+      'Thematic sets',
+      'Quiz assignments',
+      'Statistics',
+    ]);
+    expect(
+      screen.getByRole('link', { name: 'Quiz assignments' }),
+    ).toHaveAttribute('aria-current', 'page');
   });
 
   it('переключает тему', async () => {

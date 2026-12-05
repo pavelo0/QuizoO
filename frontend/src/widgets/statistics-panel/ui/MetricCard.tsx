@@ -17,7 +17,7 @@ export function MetricCard({
         {icon}
       </div>
       <p className="text-sm text-(--text-secondary)">{label}</p>
-      <p className="mt-1 text-4xl font-semibold text-(--text-primary)">
+      <p className="mt-1 text-2xl font-semibold tabular-nums text-(--text-primary)">
         {value}
       </p>
       <p className="mt-2 text-xs text-(--text-secondary)">{helper}</p>

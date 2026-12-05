@@ -35,8 +35,16 @@ import {
   gradeFillBlankAnswer,
 } from './quiz/fill-blank-grader';
 
+const MODULE_PAGE_SIZES = [16, 32, 64] as const;
+type ModulePageSize = (typeof MODULE_PAGE_SIZES)[number];
+
 function isModuleType(v: unknown): v is ModuleType {
   return v === ModuleType.FLASHCARD || v === ModuleType.QUIZ;
+}
+
+function resolveModulePageSize(limit: number | undefined): ModulePageSize {
+  const match = MODULE_PAGE_SIZES.find((size) => size === limit);
+  return match ?? 16;
 }
 
 function isQuestionType(v: unknown): v is QuestionType {
@@ -452,22 +460,76 @@ export class ModulesService implements OnModuleInit {
     };
   }
 
-  async listModules(userId: string) {
+  async listModules(
+    userId: string,
+    query: {
+      page?: number;
+      limit?: number;
+      search?: string;
+      type?: string;
+      sort?: string;
+    } = {},
+  ) {
     await this.assertLearningModuleAccessAllowed(userId);
+    const paged = query.page !== undefined || query.limit !== undefined;
+
+    if (!paged) {
+      const modules = await this.prisma.module.findMany({
+        where: { userId },
+        include: {
+          _count: { select: { cards: true, questions: true } },
+        },
+        orderBy: { updatedAt: 'desc' },
+      });
+      return this.mapModuleListRows(userId, modules);
+    }
+
+    const limit = resolveModulePageSize(query.limit);
+    const page = Math.max(1, Math.trunc(query.page ?? 1));
+    const search = query.search?.trim();
+    const type = isModuleType(query.type) ? query.type : undefined;
+    const where: Prisma.ModuleWhereInput = { userId };
+    if (type) where.type = type;
+    if (search) {
+      where.OR = [
+        { title: { contains: search, mode: 'insensitive' } },
+        { description: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+
+    const total = await this.prisma.module.count({ where });
     const modules = await this.prisma.module.findMany({
-      where: { userId },
+      where,
       include: {
         _count: { select: { cards: true, questions: true } },
       },
-      orderBy: { updatedAt: 'desc' },
+      orderBy:
+        query.sort === 'title'
+          ? [{ title: 'asc' }, { id: 'asc' }]
+          : [{ updatedAt: 'desc' }, { id: 'desc' }],
+      skip: (page - 1) * limit,
+      take: limit,
     });
+    const items = await this.mapModuleListRows(userId, modules);
+    return { items, total, page, limit };
+  }
+
+  private async mapModuleListRows(
+    userId: string,
+    modules: Array<{
+      id: string;
+      title: string;
+      description: string | null;
+      type: ModuleType;
+      createdAt: Date;
+      updatedAt: Date;
+      _count: { cards: number; questions: number };
+    }>,
+  ) {
+    if (modules.length === 0) return [];
 
     const moduleIds = modules.map((m) => m.id);
-    if (moduleIds.length === 0) {
-      return [];
-    }
-
-    const [fcMax, qzMax] = await Promise.all([
+    const [fcMax, qzMax, memberships] = await Promise.all([
       this.prisma.flashcardSession.groupBy({
         by: ['moduleId'],
         where: {
@@ -485,6 +547,13 @@ export class ModulesService implements OnModuleInit {
           completedAt: { not: null },
         },
         _max: { completedAt: true },
+      }),
+      this.prisma.studySetModule.findMany({
+        where: { moduleId: { in: moduleIds }, set: { userId } },
+        select: {
+          moduleId: true,
+          set: { select: { id: true, title: true } },
+        },
       }),
     ]);
 
@@ -504,6 +573,21 @@ export class ModulesService implements OnModuleInit {
       }
     }
 
+    const setsByModule = new Map<
+      string,
+      Array<{ id: string; title: string }>
+    >();
+    const orderedMemberships = [...memberships].sort((a, b) =>
+      a.set.title.localeCompare(b.set.title, 'ru'),
+    );
+    for (const link of orderedMemberships) {
+      const list = setsByModule.get(link.moduleId) ?? [];
+      if (!list.some((set) => set.id === link.set.id)) {
+        list.push({ id: link.set.id, title: link.set.title });
+      }
+      setsByModule.set(link.moduleId, list);
+    }
+
     return modules.map((m) => ({
       id: m.id,
       title: m.title,
@@ -514,6 +598,7 @@ export class ModulesService implements OnModuleInit {
       cardCount: m._count.cards,
       questionCount: m._count.questions,
       lastStudiedAt: lastMap.get(m.id)?.toISOString() ?? null,
+      studySets: setsByModule.get(m.id) ?? [],
     }));
   }
 

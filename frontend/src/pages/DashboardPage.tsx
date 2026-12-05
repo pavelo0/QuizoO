@@ -1,77 +1,127 @@
-import { fetchModuleList, type ModuleListItem } from '@/entities/module';
 import {
-  fetchQuizAssignmentList,
-  type QuizAssignmentSummary,
-} from '@/entities/quiz-assignment';
-import { fetchStudySetList, type StudySetSummary } from '@/entities/study-set';
+  fetchModuleList,
+  fetchModulePage,
+  type ModuleListItem,
+  type ModulePageSize,
+} from '@/entities/module';
 import { useAuthContext } from '@/features/auth-session';
-import { Button } from '@/shared/ui/button';
 import { apiErrorMessage } from '@/shared/lib/apiErrorMessage';
 import { useI18n } from '@/shared/i18n/useI18n';
-import { DashboardModulesSection } from '@/widgets/dashboard-module-list';
-import { QuizAssignmentListSection } from '@/widgets/quiz-assignment-list';
-import { StudySetListSection } from '@/widgets/study-set-list';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Button } from '@/shared/ui/button';
+import {
+  DEFAULT_MODULE_QUERY,
+  DashboardModulesSection,
+  type DashboardModuleQuery,
+} from '@/widgets/dashboard-module-list';
+import { useCallback, useEffect, useState } from 'react';
+
+function isModulePageSize(value: number): value is ModulePageSize {
+  return value === 16 || value === 32 || value === 64;
+}
 
 const DashboardPage = () => {
   const { t } = useI18n();
   const { user } = useAuthContext();
   const isAdmin = user?.role === 'ADMIN';
+  const [query, setQuery] =
+    useState<DashboardModuleQuery>(DEFAULT_MODULE_QUERY);
+  const [reloadKey, setReloadKey] = useState(0);
   const [modules, setModules] = useState<ModuleListItem[]>([]);
-  const [studySets, setStudySets] = useState<StudySetSummary[]>([]);
-  const [assignments, setAssignments] = useState<QuizAssignmentSummary[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [allModules, setAllModules] = useState<ModuleListItem[]>([]);
+  const [moduleTotal, setModuleTotal] = useState(0);
+  const [listLoading, setListLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [search, setSearch] = useState('');
 
-  const handleSearchChange = useCallback((value: string) => {
-    setSearch(value);
+  const handleQueryChange = useCallback((next: DashboardModuleQuery) => {
+    const limit = isModulePageSize(next.limit) ? next.limit : 16;
+    setQuery({
+      ...next,
+      limit,
+      page: Math.max(1, next.page),
+    });
   }, []);
 
-  const load = useCallback(async () => {
+  useEffect(() => {
     if (isAdmin) {
-      setModules([]);
-      setStudySets([]);
-      setAssignments([]);
-      setLoadError(null);
-      setLoading(false);
+      setAllModules([]);
       return;
     }
-    setLoadError(null);
-    setLoading(true);
-    try {
-      const [moduleRows, setRows, assignmentRows] = await Promise.all([
-        fetchModuleList(),
-        fetchStudySetList(),
-        fetchQuizAssignmentList(),
-      ]);
-      setModules(moduleRows);
-      setStudySets(setRows);
-      setAssignments(assignmentRows);
-    } catch (e) {
-      setLoadError(apiErrorMessage(e));
-    } finally {
-      setLoading(false);
-    }
-  }, [isAdmin]);
 
-  const handleModuleDeleted = useCallback(async () => {
-    await load();
-  }, [load]);
+    let cancelled = false;
+
+    void (async () => {
+      try {
+        const moduleRows = await fetchModuleList();
+        if (!cancelled) setAllModules(moduleRows);
+      } catch (error) {
+        if (!cancelled) setLoadError(apiErrorMessage(error));
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin, reloadKey]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (isAdmin) {
+      setModules([]);
+      setModuleTotal(0);
+      setListLoading(false);
+      setLoadError(null);
+      return;
+    }
 
-  const filteredModules = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return modules;
-    return modules.filter((m) => {
-      const title = m.title.toLowerCase();
-      const description = (m.description ?? '').toLowerCase();
-      return title.includes(q) || description.includes(q);
-    });
-  }, [modules, search]);
+    let cancelled = false;
+    setListLoading(true);
+    setLoadError(null);
+
+    void (async () => {
+      try {
+        const page = await fetchModulePage({
+          page: query.page,
+          limit: query.limit,
+          search: query.search,
+          type: query.type === 'ALL' ? undefined : query.type,
+          sort: query.sort,
+        });
+        if (cancelled) return;
+
+        const totalPages = Math.max(1, Math.ceil(page.total / query.limit));
+        if (query.page > totalPages) {
+          setQuery((current) =>
+            current.page === query.page &&
+            current.limit === query.limit &&
+            current.search === query.search &&
+            current.type === query.type &&
+            current.sort === query.sort
+              ? { ...current, page: totalPages }
+              : current,
+          );
+          return;
+        }
+
+        setModules(page.items);
+        setModuleTotal(page.total);
+      } catch (error) {
+        if (!cancelled) setLoadError(apiErrorMessage(error));
+      } finally {
+        if (!cancelled) setListLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin, query, reloadKey]);
+
+  const handleModuleDeleted = useCallback(() => {
+    const leavingEmptyPage = modules.length <= 1 && query.page > 1;
+    if (leavingEmptyPage) {
+      setQuery((current) => ({ ...current, page: current.page - 1 }));
+    }
+    setReloadKey((key) => key + 1);
+  }, [modules.length, query.page]);
 
   return (
     <div className="font-(family-name:--font-dm-sans)">
@@ -86,38 +136,21 @@ const DashboardPage = () => {
             variant="outline"
             size="sm"
             className="mt-2"
-            onClick={() => void load()}
+            onClick={() => setReloadKey((key) => key + 1)}
           >
             {t('common.retry')}
           </Button>
         </div>
       )}
 
-      {!isAdmin && (
-        <StudySetListSection
-          sets={studySets}
-          loading={loading}
-          onCreated={(created) =>
-            setStudySets((current) => [created, ...current])
-          }
-        />
-      )}
-
-      {!isAdmin && (
-        <QuizAssignmentListSection
-          assignments={assignments}
-          modules={modules}
-          loading={loading}
-        />
-      )}
-
       <DashboardModulesSection
         modules={modules}
-        filteredModules={filteredModules}
-        loading={loading}
-        search={search}
+        total={moduleTotal}
+        hasAnyModules={allModules.length > 0}
+        loading={listLoading}
+        query={query}
         canCreate={!isAdmin}
-        onSearchChange={handleSearchChange}
+        onQueryChange={handleQueryChange}
         onModuleDeleted={handleModuleDeleted}
       />
     </div>

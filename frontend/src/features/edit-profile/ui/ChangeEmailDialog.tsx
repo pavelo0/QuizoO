@@ -109,7 +109,7 @@ export function ChangeEmailDialog() {
           }
         }}
       >
-        <DialogContent className="border-(--border-default) bg-(--bg-color) text-(--text-primary) sm:max-w-md">
+        <DialogContent className="border-(--border-default) bg-(--bg-color) text-(--text-primary)">
           <DialogHeader>
             <DialogTitle className="font-(family-name:--font-syne) text-base">
               {t('profile.changeEmail')}
@@ -118,7 +118,7 @@ export function ChangeEmailDialog() {
               {t('profile.changeEmailHint')}
             </DialogDescription>
           </DialogHeader>
-          <form className="space-y-4" onSubmit={handleChangeEmail} noValidate>
+          <form className="space-y-5" onSubmit={handleChangeEmail} noValidate>
             <div>
               <Label
                 htmlFor="email-new"

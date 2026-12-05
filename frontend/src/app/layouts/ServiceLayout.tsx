@@ -1,4 +1,4 @@
-import { Brand } from '@/shared/ui';
+import { Brand, ThemeLocaleControls } from '@/shared/ui';
 import {
   BurgerButton,
   ServiceBurger,
@@ -41,11 +41,14 @@ export default function ServiceLayout() {
       <div className="fixed inset-x-0 top-0 z-40 border-b border-(--border-default) bg-(--surface-color) lg:hidden">
         <div className="flex h-14 items-center justify-between px-4">
           <Brand to="/app" className="text-xl" />
-          <BurgerButton
-            menuOpen={mobileMenu !== 'closed'}
-            onToggle={toggleMobileMenu}
-            menuId="service-mobile-menu"
-          />
+          <div className="flex items-center gap-2">
+            <ThemeLocaleControls />
+            <BurgerButton
+              menuOpen={mobileMenu !== 'closed'}
+              onToggle={toggleMobileMenu}
+              menuId="service-mobile-menu"
+            />
+          </div>
         </div>
       </div>
 

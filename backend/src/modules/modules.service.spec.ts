@@ -33,6 +33,9 @@ function createPrismaMock() {
       findFirst: jest.fn(),
       findMany: jest.fn(),
     },
+    studySetModule: {
+      findMany: jest.fn().mockResolvedValue([]),
+    },
     question: {
       findFirst: jest.fn(),
       findMany: jest.fn(),
@@ -934,6 +937,78 @@ describe('ModulesService', () => {
       expect(out).toEqual(
         expect.objectContaining({ id: 'q1', questionImageMime: 'image/webp' }),
       );
+    });
+  });
+
+  describe('listModules', () => {
+    const row = {
+      id: 'm1',
+      title: 'Демо 1',
+      description: 'коротко',
+      type: ModuleType.QUIZ,
+      createdAt: new Date('2026-01-02T00:00:00.000Z'),
+      updatedAt: new Date('2026-01-02T00:00:00.000Z'),
+      _count: { cards: 0, questions: 1 },
+    };
+
+    it('отдаёт страницу 16/32/64 и общее число', async () => {
+      prisma.module.count = jest.fn().mockResolvedValue(40);
+      prisma.module.findMany = jest.fn().mockResolvedValue([row]);
+      prisma.flashcardSession.groupBy = jest.fn().mockResolvedValue([]);
+      prisma.quizSession.groupBy = jest.fn().mockResolvedValue([]);
+      prisma.studySetModule.findMany = jest
+        .fn()
+        .mockResolvedValue([
+          { moduleId: 'm1', set: { id: 'set-1', title: 'Экзамен' } },
+        ]);
+
+      const page = await service.listModules('u1', {
+        page: 2,
+        limit: 32,
+        search: 'демо',
+        type: 'QUIZ',
+        sort: 'title',
+      });
+
+      expect(prisma.module.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          skip: 32,
+          take: 32,
+          where: expect.objectContaining({
+            userId: 'u1',
+            type: ModuleType.QUIZ,
+          }),
+        }),
+      );
+      expect(page).toEqual(
+        expect.objectContaining({
+          total: 40,
+          page: 2,
+          limit: 32,
+          items: [
+            expect.objectContaining({
+              id: 'm1',
+              title: 'Демо 1',
+              studySets: [{ id: 'set-1', title: 'Экзамен' }],
+            }),
+          ],
+        }),
+      );
+    });
+
+    it('без page и limit возвращает весь список массивом', async () => {
+      prisma.module.findMany = jest.fn().mockResolvedValue([]);
+
+      const list = await service.listModules('u1');
+
+      expect(list).toEqual([]);
+      expect(prisma.module.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { userId: 'u1' },
+          orderBy: { updatedAt: 'desc' },
+        }),
+      );
+      expect(prisma.module.count).toBeUndefined();
     });
   });
 });

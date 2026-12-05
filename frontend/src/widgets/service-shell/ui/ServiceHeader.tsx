@@ -1,4 +1,4 @@
-import { Brand } from '@/shared/ui';
+import { Brand, ThemeLocaleControls } from '@/shared/ui';
 import { SignOutButton } from '@/features/sign-out';
 import { useAuthContext } from '@/features/auth-session';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar';
@@ -11,6 +11,8 @@ import { useI18n } from '@/shared/i18n/useI18n';
 import {
   BarChart3,
   BookOpen,
+  ClipboardList,
+  Layers,
   LayoutDashboard,
   Undo2,
   Users,
@@ -19,7 +21,7 @@ import { Link, NavLink } from 'react-router-dom';
 
 const ServiceHeader = () => {
   const { user } = useAuthContext();
-  const { locale, setLocale, t } = useI18n();
+  const { t } = useI18n();
 
   const hasCustomAvatar = Boolean(user?.avatarMime);
   const avatarSrc =
@@ -72,10 +74,20 @@ const ServiceHeader = () => {
             </NavLink>
           </>
         ) : (
-          <NavLink to="/app/statistics" className={linkClass}>
-            <BarChart3 className="size-4.5 shrink-0" strokeWidth={1.75} />
-            <span>{t('common.statistics')}</span>
-          </NavLink>
+          <>
+            <NavLink to="/app/sets" className={linkClass}>
+              <Layers className="size-4.5 shrink-0" strokeWidth={1.75} />
+              <span>{t('studySets.title')}</span>
+            </NavLink>
+            <NavLink to="/app/assignments" className={linkClass}>
+              <ClipboardList className="size-4.5 shrink-0" strokeWidth={1.75} />
+              <span>{t('assignments.title')}</span>
+            </NavLink>
+            <NavLink to="/app/statistics" className={linkClass}>
+              <BarChart3 className="size-4.5 shrink-0" strokeWidth={1.75} />
+              <span>{t('common.statistics')}</span>
+            </NavLink>
+          </>
         )}
       </nav>
 
@@ -89,14 +101,7 @@ const ServiceHeader = () => {
             <span>{t('admin.backToApp')}</span>
           </Link>
         ) : null}
-        <button
-          type="button"
-          className="h-10 rounded-xl px-3 text-left text-xs font-semibold uppercase text-(--text-secondary) hover:bg-(--bg-color)"
-          aria-label={t('common.language')}
-          onClick={() => setLocale(locale === 'en' ? 'ru' : 'en')}
-        >
-          {locale}
-        </button>
+        <ThemeLocaleControls className="self-start px-2" />
         <Link
           to="/app/profile"
           className="flex items-center gap-3 rounded-xl px-2 py-1.5 no-underline hover:bg-(--bg-color)"

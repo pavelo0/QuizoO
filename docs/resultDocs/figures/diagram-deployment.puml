@@ -1,0 +1,62 @@
+@startuml
+top to bottom direction
+skinparam dpi 300
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam linetype polyline
+skinparam roundcorner 0
+skinparam componentStyle uml2
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 14
+skinparam nodesep 28
+skinparam ranksep 36
+skinparam padding 10
+
+skinparam node {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+  FontName Helvetica
+  FontSize 14
+}
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+  FontName Helvetica
+  FontSize 13
+}
+skinparam database {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+  FontName Helvetica
+  FontSize 14
+}
+skinparam arrow {
+  Color #000000
+  FontColor #000000
+  FontName Helvetica
+  FontSize 13
+  Thickness 1.2
+}
+
+node "Браузер пользователя" as browser {
+  component "Веб-клиент\nReact 19" as client
+}
+
+node "Docker Compose" as compose {
+  node "nginx 1.28-alpine\n:80  :443 TLS" as ngx {
+    component "Статика\nfrontend" as static
+  }
+  node "Backend\nNode.js 20" as backend {
+    component "NestJS 11\n:3001" as api
+  }
+  database "PostgreSQL 18" as db
+}
+
+client -down-> ngx : HTTPS :443\nHTTP :80 → HTTPS
+ngx -down-> api : HTTP :3001
+api -down-> db : TCP :5432
+
+@enduml

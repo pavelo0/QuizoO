@@ -1,6 +1,7 @@
 import {
   ASSIGNMENT_CODE_LENGTH,
   fetchQuizAssignmentByCode,
+  joinPreviewPath,
   normalizeAssignmentCode,
 } from '@/entities/quiz-assignment';
 import { useI18n } from '@/shared/i18n/useI18n';
@@ -42,15 +43,9 @@ export function JoinQuizAssignmentDialog() {
     setPending(true);
     try {
       const found = await fetchQuizAssignmentByCode(normalized);
-      if (found.closed) {
-        toast.error(t('assignments.deadlinePassed'));
-        return;
-      }
       setOpen(false);
       setCode('');
-      void navigate(
-        `/app/modules/${encodeURIComponent(found.moduleId)}/quiz-study?assignment=${encodeURIComponent(found.id)}`,
-      );
+      void navigate(joinPreviewPath(found.code));
     } catch (error) {
       toast.error(apiErrorText(error, t));
     } finally {
@@ -76,45 +71,59 @@ export function JoinQuizAssignmentDialog() {
           else setOpen(true);
         }}
       >
-        <DialogContent className="border-(--border-default) bg-(--bg-color) text-(--text-primary) sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="font-(family-name:--font-syne) text-base">
-              {t('assignments.joinTitle')}
-            </DialogTitle>
-            <DialogDescription className="font-(family-name:--font-dm-sans) text-(--text-secondary)">
-              {t('assignments.joinHint')}
-            </DialogDescription>
-          </DialogHeader>
-          <form
-            className="grid gap-4"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void submit();
-            }}
-          >
-            <div className="grid gap-2">
-              <Label htmlFor="assignment-code">
-                {t('assignments.codeLabel')}
-              </Label>
-              <Input
-                id="assignment-code"
-                value={code}
-                autoComplete="off"
-                spellCheck={false}
-                maxLength={12}
-                placeholder={t('assignments.codePlaceholder')}
-                onChange={(event) => setCode(event.target.value)}
-              />
-            </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={close}>
-                {t('common.cancel')}
-              </Button>
-              <Button type="submit" disabled={pending}>
-                {pending ? t('common.loading') : t('assignments.join')}
-              </Button>
-            </DialogFooter>
-          </form>
+        <DialogContent className="rounded-[20px] border border-(--border-default) bg-(--bg-color) text-(--text-primary)">
+          <div className="landing-rise grid gap-4">
+            <DialogHeader>
+              <DialogTitle className="font-(family-name:--font-syne) text-base">
+                {t('assignments.joinTitle')}
+              </DialogTitle>
+              <DialogDescription className="font-(family-name:--font-dm-sans) text-(--text-secondary)">
+                {t('assignments.joinHint')}
+              </DialogDescription>
+            </DialogHeader>
+            <form
+              className="grid gap-5"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void submit();
+              }}
+            >
+              <div className="grid gap-2">
+                <Label htmlFor="assignment-code">
+                  {t('assignments.codeLabel')}
+                </Label>
+                <Input
+                  id="assignment-code"
+                  value={code}
+                  autoComplete="off"
+                  spellCheck={false}
+                  maxLength={12}
+                  placeholder={t('assignments.codePlaceholder')}
+                  onChange={(event) => setCode(event.target.value)}
+                />
+              </div>
+              <DialogFooter className="gap-3">
+                <Button
+                  type="button"
+                  variant="outlineSoft"
+                  size="outlineCompact"
+                  onClick={close}
+                >
+                  {t('common.cancel')}
+                </Button>
+                <Button
+                  type="submit"
+                  variant="cta"
+                  size="cta"
+                  disabled={pending}
+                >
+                  {pending
+                    ? t('common.loading')
+                    : t('assignments.joinContinue')}
+                </Button>
+              </DialogFooter>
+            </form>
+          </div>
         </DialogContent>
       </Dialog>
     </>

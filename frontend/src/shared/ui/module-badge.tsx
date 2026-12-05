@@ -9,6 +9,7 @@ const moduleBadgeVariants = cva(
       variant: {
         mint: 'bg-(--module-badge-mint-bg) text-(--module-badge-mint-fg)',
         violet: 'bg-(--module-badge-violet-bg) text-(--module-badge-violet-fg)',
+        amber: 'bg-(--module-badge-amber-bg) text-(--module-badge-amber-fg)',
       },
     },
     defaultVariants: {

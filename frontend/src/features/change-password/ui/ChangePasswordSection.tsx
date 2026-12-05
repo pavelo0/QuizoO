@@ -128,7 +128,7 @@ export function ChangePasswordSection() {
           }
         }}
       >
-        <DialogContent className="border-(--border-default) bg-(--bg-color) text-(--text-primary) sm:max-w-md">
+        <DialogContent className="border-(--border-default) bg-(--bg-color) text-(--text-primary)">
           <DialogHeader>
             <DialogTitle className="font-(family-name:--font-syne) text-base">
               {t('profile.changePassword')}
@@ -149,7 +149,7 @@ export function ChangePasswordSection() {
             </p>
           </DialogHeader>
           <form
-            className="space-y-4"
+            className="space-y-5"
             onSubmit={handleChangePassword}
             noValidate
           >

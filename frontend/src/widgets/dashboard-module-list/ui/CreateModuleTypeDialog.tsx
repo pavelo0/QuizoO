@@ -117,12 +117,12 @@ function CreateModuleTypeDialogInner({
           <DialogPrimitive.Close asChild>
             <Button
               type="button"
-              variant="outline"
-              size="icon"
-              className="absolute top-4 right-4 z-10 size-11 rounded-full border-(--border-default) bg-(--surface-color) text-(--text-primary) shadow-md hover:bg-(--input-bg)"
+              variant="destructive"
+              size="outlineCompact"
+              className="absolute top-4 right-4 z-10 size-11 px-0"
               aria-label={t('aria.closeDialog')}
             >
-              <X className="size-5" strokeWidth={2} aria-hidden />
+              <X className="size-4" strokeWidth={2} aria-hidden />
             </Button>
           </DialogPrimitive.Close>
           <div className="mb-8 flex flex-col items-center gap-3 text-center">

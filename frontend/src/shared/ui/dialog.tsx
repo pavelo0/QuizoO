@@ -1,10 +1,10 @@
-import * as React from 'react';
+import { X } from 'lucide-react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
+import * as React from 'react';
 
+import { useI18n } from '@/shared/i18n/useI18n';
 import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Cancel01Icon } from '@hugeicons/core-free-icons';
 
 function Dialog({
   ...props
@@ -54,13 +54,15 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
 }) {
+  const { t } = useI18n();
+
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          'fixed top-1/2 left-1/2 z-[100] grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-xs/relaxed text-popover-foreground opacity-100 ring-1 ring-foreground/10 outline-none will-change-transform sm:max-w-sm data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 duration-75',
+          'fixed top-1/2 left-1/2 z-[100] grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6 overflow-y-auto rounded-xl bg-popover p-6 text-sm/relaxed text-popover-foreground opacity-100 ring-1 ring-foreground/10 outline-none will-change-transform sm:max-w-[32rem] sm:p-7 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 duration-75',
           className,
         )}
         {...props}
@@ -69,12 +71,13 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
             <Button
-              variant="ghost"
-              className="absolute top-2 right-2"
-              size="icon-sm"
+              type="button"
+              variant="destructive"
+              size="outlineCompact"
+              className="absolute top-4 right-4 size-11 px-0"
+              aria-label={t('aria.closeDialog')}
             >
-              <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-              <span className="sr-only">Close</span>
+              <X className="size-4" strokeWidth={2} aria-hidden />
             </Button>
           </DialogPrimitive.Close>
         )}
@@ -87,7 +90,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn('flex flex-col gap-1', className)}
+      className={cn('flex flex-col gap-2 pr-8', className)}
       {...props}
     />
   );
@@ -105,7 +108,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        'flex flex-col-reverse gap-2 sm:flex-row sm:justify-end',
+        'flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end',
         className,
       )}
       {...props}
@@ -127,7 +130,10 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn('font-heading text-sm font-medium', className)}
+      className={cn(
+        'font-heading text-base leading-snug font-medium',
+        className,
+      )}
       {...props}
     />
   );
@@ -141,7 +147,7 @@ function DialogDescription({
     <DialogPrimitive.Description
       data-slot="dialog-description"
       className={cn(
-        'text-xs/relaxed text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground',
+        'text-sm/relaxed text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground',
         className,
       )}
       {...props}

@@ -3,7 +3,7 @@ import { formatStudyElapsed } from '@/shared/lib/sessionTimerPrefs';
 import { Button } from '@/shared/ui/button';
 import { FocusBar } from '@/shared/ui/focus-bar';
 import { cn } from '@/shared/lib/utils';
-import { Check, CircleX, RotateCcw } from 'lucide-react';
+import { Check, ChevronLeft, CircleX, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { FlashcardStudy } from '../model/useFlashcardStudy';
 
@@ -147,6 +147,11 @@ export function FlashcardResultView({ study }: { study: FlashcardStudy }) {
               className="h-11 min-w-40 rounded-xl"
             >
               <Link to={`/app/modules/${encodeURIComponent(moduleId)}/edit`}>
+                <ChevronLeft
+                  className="size-4 shrink-0"
+                  strokeWidth={2}
+                  aria-hidden
+                />
                 {t('common.backToModule')}
               </Link>
             </Button>

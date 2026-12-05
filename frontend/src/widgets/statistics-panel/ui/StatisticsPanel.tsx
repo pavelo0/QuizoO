@@ -13,7 +13,9 @@ import { cn } from '@/shared/lib/utils';
 import {
   BarChart3,
   BookOpenCheck,
+  Flame,
   RefreshCcw,
+  Scale,
   Sparkles,
   Target,
 } from 'lucide-react';
@@ -22,7 +24,7 @@ import { Link } from 'react-router-dom';
 import { ActivityMetric, scoreColor } from './ActivityMetric';
 import { formatDate, formatRelative } from './formatSession';
 import { MetricCard } from './MetricCard';
-import { ProgressChart } from './ProgressChart';
+import { StatisticsCharts } from './StatisticsCharts';
 import { StudySetStatsSection } from './StudySetStatsSection';
 
 export function StatisticsPanel() {
@@ -41,10 +43,15 @@ export function StatisticsPanel() {
     loadingMore,
     loadMore,
     stats,
-    quizSeries,
     modulePerformance,
     cardsToReview,
   } = useSessions();
+
+  const rangeLabel = (range: SessionsRange) => {
+    if (range === '7d') return t('statistics.range7');
+    if (range === '30d') return t('statistics.range30');
+    return t('statistics.rangeAll');
+  };
 
   return (
     <div className="font-(family-name:--font-dm-sans)">
@@ -72,15 +79,33 @@ export function StatisticsPanel() {
           </div>
         ) : null}
 
-        <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-(--text-primary)">
-            {t('statistics.overview')}
-          </h2>
-          <p className="text-xs text-(--text-secondary)">
-            {t('statistics.scopeHint')}
-          </p>
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-semibold text-(--text-primary)">
+              {t('statistics.overview')}
+            </h2>
+            <p className="mt-1 max-w-xl text-sm text-(--text-secondary)">
+              {t('statistics.scopeHint')}
+            </p>
+          </div>
+          <div className="inline-flex rounded-xl border border-(--border-default) bg-(--surface-color) p-1">
+            {(['7d', '30d', 'all'] as SessionsRange[]).map((range) => (
+              <button
+                type="button"
+                key={range}
+                onClick={() => setSelectedRange(range)}
+                className={cn(
+                  'rounded-lg px-3 py-1.5 text-xs font-semibold text-(--text-secondary) transition-colors motion-reduce:transition-none',
+                  selectedRange === range &&
+                    'bg-(--primary-accent)/15 text-(--primary-accent)',
+                )}
+              >
+                {rangeLabel(range)}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="mb-6 grid gap-3 md:grid-cols-3">
+        <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
           <MetricCard
             icon={<BookOpenCheck className="size-4 text-(--primary-accent)" />}
             label={t('statistics.sessions')}
@@ -88,13 +113,7 @@ export function StatisticsPanel() {
             helper={t('statistics.sessionsHint')}
           />
           <MetricCard
-            icon={<Sparkles className="size-4 text-(--secondary-accent)" />}
-            label={t('statistics.cardsStudied')}
-            value={stats.cardsStudied}
-            helper={t('statistics.cardsHint')}
-          />
-          <MetricCard
-            icon={<Target className="size-4 text-(--secondary-accent)" />}
+            icon={<Target className="size-4 text-(--primary-accent)" />}
             label={t('statistics.avgQuizScore')}
             value={
               stats.averageQuizScore == null
@@ -103,46 +122,37 @@ export function StatisticsPanel() {
             }
             helper={t('statistics.avgQuizHint')}
           />
+          <MetricCard
+            icon={<Sparkles className="size-4 text-(--secondary-accent)" />}
+            label={t('statistics.cardsStudied')}
+            value={stats.cardsStudied}
+            helper={t('statistics.cardsHint')}
+          />
+          <MetricCard
+            icon={<Scale className="size-4 text-(--secondary-accent)" />}
+            label={t('statistics.split')}
+            value={t('statistics.splitValue', {
+              cards: stats.flashcardAttempts,
+              quizzes: stats.quizAttempts,
+            })}
+            helper={t('statistics.splitHint')}
+          />
+          <MetricCard
+            icon={<Flame className="size-4 text-(--primary-accent)" />}
+            label={t('statistics.streak')}
+            value={stats.streakDays}
+            helper={t('statistics.streakHint')}
+          />
         </div>
 
+        <StatisticsCharts
+          sessions={filteredSessions}
+          range={selectedRange}
+          cardAttempts={stats.flashcardAttempts}
+          quizAttempts={stats.quizAttempts}
+        />
+
         <StudySetStatsSection />
-
-        <section className="mb-6 rounded-3xl border border-(--border-default) bg-(--bg-color) p-5">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-xl font-semibold text-(--text-primary)">
-                {t('statistics.quizQualityTitle')}
-              </h2>
-              <p className="text-sm text-(--text-secondary)">
-                {t('statistics.quizQualitySubtitle')}
-              </p>
-            </div>
-
-            <div className="inline-flex rounded-xl border border-(--border-default) bg-(--surface-color) p-1">
-              {(['7d', '30d', 'all'] as SessionsRange[]).map((range) => (
-                <button
-                  type="button"
-                  key={range}
-                  onClick={() => setSelectedRange(range)}
-                  className={cn(
-                    'rounded-lg px-3 py-1.5 text-xs font-semibold capitalize text-(--text-secondary) transition-colors',
-                    selectedRange === range &&
-                      'bg-(--primary-accent)/15 text-(--primary-accent)',
-                  )}
-                >
-                  {range === 'all' ? 'All time' : range}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <ProgressChart points={quizSeries} locale={locale} t={t} />
-          {quizSeries.length < 1 ? (
-            <p className="mt-3 text-xs text-(--text-secondary)">
-              {t('statistics.emptyQuizSeriesHint')}
-            </p>
-          ) : null}
-        </section>
 
         <div className="grid gap-4 xl:grid-cols-12">
           <section className="rounded-3xl border border-(--border-default) bg-(--bg-color) p-4 xl:col-span-8">
@@ -160,16 +170,16 @@ export function StatisticsPanel() {
               <TableHeader>
                 <TableRow className="border-(--border-default) hover:bg-transparent">
                   <TableHead className="h-10 text-(--text-secondary)">
-                    Module
+                    {t('statistics.module')}
                   </TableHead>
                   <TableHead className="h-10 text-(--text-secondary)">
                     {t('statistics.sessions')}
                   </TableHead>
                   <TableHead className="h-10 text-(--text-secondary)">
-                    Best score
+                    {t('statistics.bestScore')}
                   </TableHead>
                   <TableHead className="h-10 text-(--text-secondary)">
-                    Last studied
+                    {t('statistics.lastStudied')}
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -245,9 +255,7 @@ export function StatisticsPanel() {
                       {item.moduleTitle}
                     </p>
                     <p className="mt-2 text-xs font-semibold text-(--danger-color)">
-                      {locale === 'ru'
-                        ? `${item.mistakes} ошибок в худшей попытке`
-                        : `${item.mistakes} mistakes in weakest attempt`}
+                      {t('statistics.mistakes', { count: item.mistakes })}
                     </p>
                     <Link
                       to={`/app/modules/${item.moduleId}/quiz-study`}

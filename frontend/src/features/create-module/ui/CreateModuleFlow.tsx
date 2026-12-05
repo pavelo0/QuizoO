@@ -1,3 +1,4 @@
+import { BackLink } from '@/shared/ui/back-link';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { PageHead } from '@/shared/ui/page-head';
@@ -6,7 +7,7 @@ import { getOrCreateFlashcardDraftId } from '@/features/create-module/lib/flashc
 import { useI18n } from '@/shared/i18n/useI18n';
 import type { ModuleType } from '@/entities/module';
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 
 type Phase = 'working' | 'error';
@@ -54,9 +55,9 @@ export function CreateModuleFlow() {
   if (type === null) {
     return (
       <div className="mx-auto flex min-h-[70dvh] w-full max-w-3xl flex-col justify-center">
-        <Button asChild variant="ghost" className="mb-6 w-fit rounded-xl px-2">
-          <Link to="/app">{t('common.backToDashboard')}</Link>
-        </Button>
+        <BackLink to="/app" className="mb-6">
+          {t('common.backToDashboard')}
+        </BackLink>
         <PageHead
           title={t('createDialog.title')}
           subtitle={t('createDialog.description')}
@@ -65,7 +66,7 @@ export function CreateModuleFlow() {
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           <button
             type="button"
-            className="rounded-[20px] border border-(--border-default) bg-(--surface-color) p-8 text-left transition-transform hover:-translate-y-0.5 hover:border-(--primary-accent)"
+            className="landing-card rounded-[20px] border border-(--border-default) bg-(--surface-color) p-8 text-left hover:border-(--primary-accent)"
             onClick={() => navigate('/app/modules/create?type=FLASHCARD')}
           >
             <Badge variant="flashcard">{t('modules.filterCards')}</Badge>
@@ -78,7 +79,7 @@ export function CreateModuleFlow() {
           </button>
           <button
             type="button"
-            className="rounded-[20px] border border-(--border-default) bg-(--surface-color) p-8 text-left transition-transform hover:-translate-y-0.5 hover:border-(--secondary-accent)"
+            className="landing-card rounded-[20px] border border-(--border-default) bg-(--surface-color) p-8 text-left hover:border-(--secondary-accent)"
             onClick={() => navigate('/app/modules/create?type=QUIZ')}
           >
             <Badge variant="quiz">{t('modules.filterQuizzes')}</Badge>
@@ -116,9 +117,7 @@ export function CreateModuleFlow() {
           {t('createModule.tryAgain')}
         </Button>
         <div className="mt-3">
-          <Button asChild variant="ghost" size="sm" className="rounded-xl">
-            <Link to="/app">{t('common.backToDashboard')}</Link>
-          </Button>
+          <BackLink to="/app">{t('common.backToDashboard')}</BackLink>
         </div>
       </div>
     );

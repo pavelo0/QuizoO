@@ -127,4 +127,23 @@ describe('ModulesController (русские сценарии)', () => {
     expect(res.setHeader).toHaveBeenNthCalledWith(4, 'Expires', '0');
     expect(stream).toBeInstanceOf(StreamableFile);
   });
+
+  it('передает страницу, размер и фильтры списка модулей', async () => {
+    modules.listModules = jest.fn().mockResolvedValue({
+      items: [],
+      total: 0,
+      page: 1,
+      limit: 16,
+    });
+
+    await controller.list('u1', 1, 64, 'демо', 'FLASHCARD', 'updated');
+
+    expect(modules.listModules).toHaveBeenCalledWith('u1', {
+      page: 1,
+      limit: 64,
+      search: 'демо',
+      type: 'FLASHCARD',
+      sort: 'updated',
+    });
+  });
 });

@@ -50,6 +50,10 @@
   --module-badge-mint-fg: #4561e8;
   --module-badge-violet-bg: #f3eefc;
   --module-badge-violet-fg: #8055d9;
+  --module-badge-amber-bg: var(--yellow-tint);
+  --module-badge-amber-fg: #8a6414;
+  --module-badge-amber-hover-bg: var(--accent-yellow);
+  --module-badge-amber-hover-fg: #5c3d09;
 
   --font-brand: 'Syne', sans-serif;
   --font-syne: 'Inter Variable', sans-serif;
@@ -196,6 +200,10 @@ button:not(:disabled) {
   --module-badge-mint-fg: var(--primary-accent);
   --module-badge-violet-bg: #1a1528;
   --module-badge-violet-fg: var(--secondary-accent);
+  --module-badge-amber-bg: var(--yellow-tint);
+  --module-badge-amber-fg: var(--accent-yellow);
+  --module-badge-amber-hover-bg: rgba(246, 206, 97, 0.36);
+  --module-badge-amber-hover-fg: #ffe9a8;
 
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
@@ -259,9 +267,264 @@ button:not(:disabled) {
   will-change: transform;
 }
 
+/* Quiet texture for the auth brand panel: dots plus one soft spot. */
+.auth-panel {
+  background-color: var(--blue-tint);
+  background-image:
+    radial-gradient(
+      ellipse 52% 40% at 24% 62%,
+      color-mix(in srgb, var(--primary-accent) 18%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--text-primary) 14%, transparent) 1px,
+      transparent 1.6px
+    );
+  background-size:
+    auto,
+    20px 20px;
+}
+
+/* Auth routes: lock to the viewport. Scroll only under 700px height. */
+.auth-screen {
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.auth-screen-main {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (max-height: 699px) {
+  .auth-screen {
+    overflow-y: auto;
+  }
+
+  .auth-screen-column {
+    flex: none;
+    min-height: min-content;
+  }
+
+  .auth-screen-main {
+    flex: none;
+    align-items: flex-start;
+    overflow: visible;
+    padding-bottom: 1.25rem;
+  }
+}
+
+/* Public landing — short entrance and card hover */
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.landing-rise {
+  animation: landing-rise 0.5s ease-out both;
+}
+
+.landing-d1 {
+  animation-delay: 120ms;
+}
+
+.landing-d2 {
+  animation-delay: 220ms;
+}
+
+.landing-d3 {
+  animation-delay: 320ms;
+}
+
+/* Shared card hover: modules, study sets, assignments, landing, achievements. */
+.landing-card {
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color var(--theme-ease, 250ms) ease,
+    color var(--theme-ease, 250ms) ease,
+    border-color var(--theme-ease, 250ms) ease,
+    fill var(--theme-ease, 250ms) ease,
+    stroke var(--theme-ease, 250ms) ease,
+    box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .landing-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px
+      color-mix(in srgb, var(--text-primary) 7%, transparent);
+  }
+}
+
+/* Set badge on a module card: own color hover, still visible while the card lifts. */
+.set-chip {
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.landing-card .set-chip-target:hover .set-chip,
+.landing-card .set-chip-target:focus-visible .set-chip {
+  background-color: var(--module-badge-amber-hover-bg);
+  color: var(--module-badge-amber-hover-fg);
+}
+
+.landing-card .set-chip-target:focus-visible .set-chip {
+  box-shadow: inset 0 0 0 2px var(--module-badge-amber-hover-fg);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .auth-stat-card {
     animation: none;
     transform: rotate(var(--auth-stat-rotate, 0deg));
+  }
+
+  .set-chip {
+    transition: none;
+  }
+
+  .landing-rise,
+  .landing-d1,
+  .landing-d2,
+  .landing-d3 {
+    animation: none;
+  }
+
+  .landing-card {
+    transition: none;
+  }
+}
+
+@keyframes heading-hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heading-hint-fade {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+.heading-hint-panel {
+  box-shadow: 0 8px 22px rgb(32 36 60 / 0.1);
+  transition: none;
+}
+
+html.dark .heading-hint-panel,
+.dark .heading-hint-panel {
+  box-shadow: 0 8px 16px rgb(0 0 0 / 0.32);
+}
+
+.heading-hint-panel::before {
+  content: '';
+  position: absolute;
+  top: -0.5rem;
+  right: 0;
+  left: 0;
+  height: 0.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .heading-hint-in {
+    animation: heading-hint-in 180ms ease both;
+  }
+
+  .heading-hint-fade {
+    animation: heading-hint-fade 120ms ease both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heading-hint-in,
+  .heading-hint-fade {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    --theme-ease: 250ms;
+  }
+}
+
+@layer base {
+  @media (prefers-reduced-motion: no-preference) {
+    html,
+    body,
+    body * {
+      transition-property:
+        background-color, color, border-color, fill, stroke, box-shadow;
+      transition-duration: var(--theme-ease, 250ms);
+      transition-timing-function: ease;
+    }
+
+    body *::before,
+    body *::after {
+      transition-property:
+        background-color, color, border-color, fill, stroke, box-shadow;
+      transition-duration: var(--theme-ease, 250ms);
+      transition-timing-function: ease;
+    }
+  }
+}
+
+@layer components {
+  /* Левый отступ текста и зазор стрелки до правой рамки — оба 0.75rem. */
+  .native-select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-left: 0.75rem;
+    padding-right: 2.5rem;
+    background-color: var(--surface-color);
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem 1rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%2371768d' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6.5 8 10.5 12 6.5'/%3E%3C/svg%3E");
+  }
+
+  html.dark .native-select,
+  .dark .native-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%238b8fa8' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6.5 8 10.5 12 6.5'/%3E%3C/svg%3E");
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .transition-transform {
+    transition-property:
+      transform, background-color, color, border-color, fill, stroke, box-shadow;
+  }
+
+  .transition-opacity {
+    transition-property:
+      opacity, background-color, color, border-color, fill, stroke, box-shadow;
+  }
+
+  .transition-shadow {
+    transition-property:
+      box-shadow, background-color, color, border-color, fill, stroke;
   }
 }

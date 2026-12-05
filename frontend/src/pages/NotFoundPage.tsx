@@ -1,6 +1,6 @@
 import { useAuthContext } from '@/features/auth-session';
 import { QMascot } from '@/shared/ui/mascot/QMascot';
-import { Button } from '@/shared/ui';
+import { BackLink, Button } from '@/shared/ui';
 import { useI18n } from '@/shared/i18n/useI18n';
 import { Link, useNavigate } from 'react-router-dom';
 
@@ -16,9 +16,9 @@ export default function NotFoundPage({ inService = false }: NotFoundPageProps) {
 
   return (
     <div className="flex min-h-[70dvh] items-center justify-center bg-(--bg-color) px-5 py-16">
-      <section className="flex w-full max-w-lg flex-col items-center text-center">
+      <section className="landing-rise flex w-full max-w-lg flex-col items-center text-center">
         <div className="relative mb-6 flex h-40 w-56 items-center justify-center rounded-full bg-(--blue-tint)">
-          <QMascot className="w-28" />
+          <QMascot className="w-28" mood="sad" />
         </div>
         <p className="font-(family-name:--font-syne) text-6xl font-extrabold tracking-[-0.05em] text-(--secondary-accent)">
           {t('notFound.error')}
@@ -33,10 +33,7 @@ export default function NotFoundPage({ inService = false }: NotFoundPageProps) {
           <Button variant="cta" size="cta" asChild>
             <Link to={home}>{t('notFound.goHome')}</Link>
           </Button>
-          <Button
-            type="button"
-            variant="outlineSoft"
-            size="outlineCompact"
+          <BackLink
             onClick={() => {
               const index =
                 typeof window.history.state?.idx === 'number'
@@ -47,7 +44,7 @@ export default function NotFoundPage({ inService = false }: NotFoundPageProps) {
             }}
           >
             {t('notFound.back')}
-          </Button>
+          </BackLink>
         </div>
       </section>
     </div>

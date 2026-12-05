@@ -7,6 +7,7 @@ import {
 } from '@/features/manage-study-set';
 import { useI18n } from '@/shared/i18n/useI18n';
 import { apiErrorMessage } from '@/shared/lib/apiErrorMessage';
+import { BackLink } from '@/shared/ui/back-link';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/empty-state';
 import { PageHead } from '@/shared/ui/page-head';
@@ -63,13 +64,9 @@ export function StudySetDetailView({ setId }: StudySetDetailViewProps) {
           title={t('studySets.notFound')}
           description={error ?? undefined}
         />
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => void navigate('/app')}
-        >
+        <BackLink onClick={() => void navigate('/app')}>
           {t('common.backToDashboard')}
-        </Button>
+        </BackLink>
       </div>
     );
   }
@@ -182,14 +179,9 @@ export function StudySetDetailView({ setId }: StudySetDetailViewProps) {
           })}
         </ul>
       )}
-      <Button
-        type="button"
-        variant="ghost"
-        className="mt-8"
-        onClick={() => void navigate('/app')}
-      >
+      <BackLink className="mt-8" onClick={() => void navigate('/app')}>
         {t('common.backToDashboard')}
-      </Button>
+      </BackLink>
     </div>
   );
 }

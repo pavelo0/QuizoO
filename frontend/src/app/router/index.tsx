@@ -16,7 +16,9 @@ import CreateModulePage from '@/pages/CreateModulePage';
 import EditFlashcardModulePage from '@/pages/EditFlashcardModulePage';
 import EditQuizModulePage from '@/pages/EditQuizModulePage';
 import FlashcardStudyPage from '@/pages/FlashcardStudyPage';
+import JoinCodePage from '@/pages/JoinCodePage';
 import QuizAssignmentPage from '@/pages/QuizAssignmentPage';
+import QuizAssignmentsPage from '@/pages/QuizAssignmentsPage';
 import QuizStudyPage from '@/pages/QuizStudyPage';
 import DashboardPage from '@/pages/DashboardPage';
 import ForgotPasswordPage from '@/pages/ForgotPasswordPage';
@@ -30,6 +32,7 @@ import RegisterPage from '@/pages/RegisterPage';
 import RouteErrorPage from '@/pages/RouteErrorPage';
 import StatisticsPage from '@/pages/statistics';
 import StudySetPage from '@/pages/StudySetPage';
+import StudySetsPage from '@/pages/StudySetsPage';
 
 function UserHomeRoute() {
   return <DashboardPage />;
@@ -89,10 +92,10 @@ export const router: DataRouter = createBrowserRouter([
     children: [
       { index: true, element: <UserHomeRoute /> },
       {
-        path: 'assignments/:assignmentId',
+        path: 'sets',
         element: (
           <LearnerOnlyRoute>
-            <QuizAssignmentPage />
+            <StudySetsPage />
           </LearnerOnlyRoute>
         ),
       },
@@ -101,6 +104,30 @@ export const router: DataRouter = createBrowserRouter([
         element: (
           <LearnerOnlyRoute>
             <StudySetPage />
+          </LearnerOnlyRoute>
+        ),
+      },
+      {
+        path: 'assignments',
+        element: (
+          <LearnerOnlyRoute>
+            <QuizAssignmentsPage />
+          </LearnerOnlyRoute>
+        ),
+      },
+      {
+        path: 'assignments/join/:code',
+        element: (
+          <LearnerOnlyRoute>
+            <JoinCodePage />
+          </LearnerOnlyRoute>
+        ),
+      },
+      {
+        path: 'assignments/:assignmentId',
+        element: (
+          <LearnerOnlyRoute>
+            <QuizAssignmentPage />
           </LearnerOnlyRoute>
         ),
       },

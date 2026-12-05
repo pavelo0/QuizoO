@@ -50,8 +50,21 @@ export class ModulesController {
   }
 
   @Get()
-  list(@CurrentUserId() userId: string) {
-    return this.modules.listModules(userId);
+  list(
+    @CurrentUserId() userId: string,
+    @Query('page', new ParseIntPipe({ optional: true })) page?: number,
+    @Query('limit', new ParseIntPipe({ optional: true })) limit?: number,
+    @Query('search') search?: string,
+    @Query('type') type?: string,
+    @Query('sort') sort?: string,
+  ) {
+    return this.modules.listModules(userId, {
+      page,
+      limit,
+      search,
+      type,
+      sort,
+    });
   }
 
   @Post()

@@ -1,4 +1,4 @@
-import { Button } from '@/shared/ui';
+import { Button, ThemeLocaleControls } from '@/shared/ui';
 import { useI18n } from '@/shared/i18n/useI18n';
 import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -11,7 +11,7 @@ type BurgerProps = {
 };
 
 const Burger = ({ phase, onDismiss, onExitComplete }: BurgerProps) => {
-  const { locale, setLocale, t } = useI18n();
+  const { t } = useI18n();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -119,17 +119,7 @@ const Burger = ({ phase, onDismiss, onExitComplete }: BurgerProps) => {
         </nav>
 
         <div className="flex shrink-0 flex-col gap-3 border-t border-(--border-default) p-5">
-          <Button
-            type="button"
-            variant="outlineSoft"
-            size="cta"
-            className="w-full gap-2"
-            aria-label={t('common.language')}
-            onClick={() => setLocale(locale === 'en' ? 'ru' : 'en')}
-          >
-            <span className="text-xs font-semibold uppercase">{locale}</span>
-            {t('common.language')}
-          </Button>
+          <ThemeLocaleControls />
           <Button variant="outlineSoft" size="cta" className="w-full" asChild>
             <Link to="/auth/login" onClick={onDismiss}>
               {t('auth.logIn')}

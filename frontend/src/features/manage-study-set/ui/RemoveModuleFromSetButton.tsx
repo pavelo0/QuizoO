@@ -38,8 +38,8 @@ export function RemoveModuleFromSetButton({
   return (
     <Button
       type="button"
-      variant="outlineSoft"
-      size="sm"
+      variant="destructive"
+      size="outlineCompact"
       disabled={pending}
       onClick={() => void handleRemove()}
     >

@@ -23,8 +23,8 @@ function Frame({ earned, children }: { earned: boolean; children: ReactNode }) {
         width="56"
         height="56"
         rx="16"
-        fill={earned ? 'currentColor' : 'none'}
-        fillOpacity={earned ? 0.12 : 0}
+        fill="currentColor"
+        fillOpacity={earned ? 0.16 : 0.08}
         stroke="currentColor"
         strokeWidth="1.75"
       />
@@ -34,7 +34,6 @@ function Frame({ earned, children }: { earned: boolean; children: ReactNode }) {
         strokeWidth="1.75"
         strokeLinecap="round"
         strokeLinejoin="round"
-        opacity={earned ? 1 : 0.55}
       >
         {children}
       </g>

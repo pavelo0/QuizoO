@@ -208,7 +208,8 @@ export const FlashcardCardDialog = memo(function FlashcardCardDialog({
         <DialogFooter className="mt-0 gap-3 border-t border-(--border-default) p-6 sm:gap-3 sm:px-8 sm:py-5">
           <Button
             type="button"
-            variant="outline"
+            variant="outlineSoft"
+            size="outlineCompact"
             onClick={() => onOpenChange(false)}
             className="h-12 rounded-2xl px-6"
             disabled={saving}
@@ -218,6 +219,7 @@ export const FlashcardCardDialog = memo(function FlashcardCardDialog({
           <Button
             type="button"
             variant="cta"
+            size="cta"
             onClick={() => void onSubmit()}
             className="h-12 rounded-2xl px-6"
             disabled={saving}

@@ -33,8 +33,8 @@ function StudySetCardInner({ set }: StudySetCardProps) {
         }
       }}
       className={cn(
-        'gap-0 rounded-[17px] border border-(--border-default) bg-(--surface-color) py-0 shadow-none ring-0',
-        'cursor-pointer transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_color-mix(in_srgb,var(--text-primary)_8%,transparent)]',
+        'landing-card gap-0 rounded-[17px] border border-(--border-default) bg-(--surface-color) py-0 shadow-none ring-0',
+        'cursor-pointer',
         'focus-visible:border-(--primary-accent) focus-visible:ring-2 focus-visible:ring-(--primary-accent)/25 focus-visible:outline-none',
       )}
     >
